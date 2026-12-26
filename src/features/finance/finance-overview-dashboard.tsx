@@ -77,6 +77,7 @@ import './finance-playful.css'
 import './finance-refresh.css'
 // Savings goals: the Saving-for card, the goal workspace and their modals — loads last.
 import './finance-goals.css'
+import './finance-export.css'
 
 type TxModalState =
   | { tab: 'Transaction'; edit: TransactionFormData | null; preset?: Partial<TransactionFormData> }
@@ -804,6 +805,7 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
         <div ref={ledgerRef} className="fin-slot fin-slot--wide fin-scroll-anchor">
           <TransactionsCard
             entries={monthEntries}
+            exportEntries={entries}
             loading={loading}
             onOpen={openEntry}
             categoryFilter={selectedCategory}

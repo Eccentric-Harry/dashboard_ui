@@ -3136,6 +3136,138 @@
 
 /* ---------- Welcome (first run) ---------- */
 
+/* ---------- Baseline nudge ----------
+   A useful empty state should explain what the data unlocks and give the user
+   one-tap actions. This is deliberately a strip rather than another full card:
+   it should guide the first few days, then disappear once the dashboard has a
+   small amount of real history. */
+
+.home-baseline {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.3fr) minmax(130px, 0.55fr) minmax(300px, 1fr);
+  align-items: center;
+  gap: 18px 24px;
+  max-width: var(--home-max);
+  margin: 0 auto 16px;
+  padding: 15px 18px;
+  border: 1px solid rgba(77, 86, 174, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(110deg, rgba(236, 238, 251, 0.92), rgba(255, 255, 255, 0.82) 58%, rgba(245, 241, 229, 0.75));
+  box-shadow: 0 8px 24px rgba(49, 58, 107, 0.05);
+  animation: home-card-in 0.42s ease-out both;
+}
+
+.home-baseline-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.home-baseline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: #dfe3fa;
+  color: #4d56ae;
+}
+
+.home-baseline-eyebrow {
+  margin: 0 0 3px;
+  color: #4d56ae;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home-baseline h2 {
+  margin: 0;
+  color: var(--hm-ink);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.home-baseline-copy > div > p:last-child {
+  max-width: 42ch;
+  margin: 5px 0 0;
+  color: var(--hm-ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.home-baseline-progress {
+  min-width: 0;
+}
+
+.home-baseline-progress-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: var(--hm-ink-2);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.home-baseline-progress-head span:last-child {
+  color: var(--hm-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-baseline-track {
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(77, 86, 174, 0.12);
+}
+
+.home-baseline-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #7f89d6;
+  transition: width 0.35s ease;
+}
+
+.home-baseline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.home-baseline-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 9px;
+  border: 1px solid rgba(23, 27, 21, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--hm-ink);
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.home-baseline-actions button:hover {
+  border-color: rgba(77, 86, 174, 0.2);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.home-baseline-actions button:active {
+  transform: translateY(1px);
+}
+
 .home-card--welcome {
   max-width: var(--home-max);
   margin: 0 auto 16px;
@@ -3248,6 +3380,15 @@
 /* iPads in landscape keep the desktop hero+capture pairing; only true
    portrait/tablet widths stack to full-width cards. */
 @media (max-width: 1024px) {
+  .home-baseline {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.5fr);
+  }
+
+  .home-baseline-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
   .home-card--sleep,
   .home-card--insights,
   .home-card--trends,
@@ -3403,6 +3544,22 @@
 }
 
 @media (max-width: 768px) {
+  .home-baseline {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 14px;
+  }
+
+  .home-baseline-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-baseline-actions button {
+    justify-content: center;
+  }
+
   .home-dashboard {
     position: static;
     inset: auto;

@@ -12,18 +12,21 @@
 // cost this month without adding it up.
 
 import { createElement, useMemo, useState, type CSSProperties } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Receipt, Repeat, Search, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, Receipt, Repeat, Search, X } from 'lucide-react'
 import { isTransferKind, signedAmount, type LedgerEntry, type TxKind } from '@/lib/finance-ledger'
 import { cn } from '@/lib/utils'
 import { getBrandIcon, getSubColorStyles } from './bill-brand'
 import { GOAL_ICONS, type GoalTag } from '../goal-icons'
 import { getConsistentColor, getIconForCategory } from '../utils'
+import { ExportTransactionsModal } from './export-transactions-modal'
 
 export type LedgerFilter = 'all' | 'spending' | 'income' | 'transfers'
 
 interface TransactionsCardProps {
   /** The selected month's rows, newest first (every kind). */
   entries: LedgerEntry[]
+  /** Full ledger currently loaded by Finance (up to one year). */
+  exportEntries: LedgerEntry[]
   loading?: boolean
   onOpen?: (entry: LedgerEntry) => void
   /** Category picked on the Spending donut — shown as a removable chip, never silent. */
@@ -224,6 +227,7 @@ function DayBlock({ group, onOpen, goalLabels }: { group: DayGroup; onOpen?: (en
 
 function TransactionsCard({
   entries,
+  exportEntries,
   loading = false,
   onOpen,
   categoryFilter,
@@ -236,6 +240,7 @@ function TransactionsCard({
 }: TransactionsCardProps) {
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState('')
+  const [exportOpen, setExportOpen] = useState(false)
 
   // Search and the category chip narrow first; the tabs then split what's left, so each
   // tab's count answers "how many of *these*".
@@ -291,16 +296,22 @@ function TransactionsCard({
             {narrowed ? `${visible.length} of ${entries.length}` : entries.length} in {monthLabel}
           </p>
         </div>
-        <label className="fin-lg-search">
-          <Search size={13} strokeWidth={2.4} aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Search merchant, category, amount"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); setPage(1) }}
-            aria-label="Search transactions"
-          />
-        </label>
+        <div className="fin-lg-actions">
+          <label className="fin-lg-search">
+            <Search size={13} strokeWidth={2.4} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search merchant, category, amount"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setPage(1) }}
+              aria-label="Search transactions"
+            />
+          </label>
+          <button type="button" className="fin-lg-export" onClick={() => setExportOpen(true)}>
+            <Download size={14} strokeWidth={2.4} />
+            <span>Export</span>
+          </button>
+        </div>
       </header>
 
       <div className="fin-lg-toolbar">
@@ -420,6 +431,8 @@ function TransactionsCard({
           </div>
         </footer>
       )}
+
+      <ExportTransactionsModal open={exportOpen} entries={exportEntries} onClose={() => setExportOpen(false)} />
     </section>
   )
 }

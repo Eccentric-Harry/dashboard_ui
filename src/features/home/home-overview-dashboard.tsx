@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { CheckSquare, Droplets, Lightbulb, MessageCircle, Moon, Plus, Trophy, Utensils } from 'lucide-react'
+import { BarChart3, CheckSquare, Droplets, Lightbulb, MessageCircle, Moon, Plus, Trophy, Utensils } from 'lucide-react'
 import type { DailyTask } from '@/types/tasks'
 import type { MindAnchorOutcome } from '@/types/mind'
 import type { SleepEntryPayload } from '@/types/sleep'
@@ -64,6 +64,7 @@ function HomeOverviewDashboard({ onNavigate }: HomeOverviewDashboardProps) {
   const home = useHomeData()
   const focusSession = useFocusStore.use.session()
   const [captureRequest, setCaptureRequest] = useState<{ mode: QuickCaptureMode; nonce: number } | null>(null)
+  const [moodRequest, setMoodRequest] = useState(0)
   const [fabOpen, setFabOpen] = useState(false)
   const [sleepModalOpen, setSleepModalOpen] = useState(false)
   const [anchorSaving, setAnchorSaving] = useState(false)
@@ -318,6 +319,21 @@ function HomeOverviewDashboard({ onNavigate }: HomeOverviewDashboardProps) {
     (home.sleep.data?.length ?? 0) === 0 &&
     (home.tasks.data?.length ?? 0) === 0
 
+  // Patterns need a little runway. Keep the first useful milestone visible for
+  // returning users who have started, but do not yet have enough logged days for
+  // trends and correlations to mean much.
+  const activeDaysThisWeek = countActiveDays(weekRecords)
+  const showBaseline = !home.loading && !isFirstRun && activeDaysThisWeek < 3
+
+  const scrollToCapture = useCallback(() => {
+    document.querySelector('.home-card--capture')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const handleMoodPrompt = useCallback(() => {
+    setMoodRequest((request) => request + 1)
+    scrollToCapture()
+  }, [scrollToCapture])
+
   const handleAddWater = useCallback(async () => {
     const before = home.hydration.data?.waterIntakeMl ?? 0
     const target = home.hydration.data?.targetMl ?? 3000
@@ -558,6 +574,32 @@ function HomeOverviewDashboard({ onNavigate }: HomeOverviewDashboardProps) {
     <div className="home-dashboard route-scroll">
       <HomeHeader dateIso={home.today} onQuickAdd={handleQuickAdd} signals={headerSignals} />
 
+      {showBaseline && (
+        <section className="home-baseline" aria-label="Build your baseline">
+          <div className="home-baseline-copy">
+            <span className="home-baseline-icon" aria-hidden="true"><BarChart3 size={16} /></span>
+            <div>
+              <p className="home-baseline-eyebrow">Your first baseline</p>
+              <h2>Give the dashboard a little signal</h2>
+              <p>Log three days and your patterns will start to feel personal. One small check-in is enough.</p>
+            </div>
+          </div>
+          <div className="home-baseline-progress" aria-label={`${activeDaysThisWeek} of 3 days logged this week`}>
+            <div className="home-baseline-progress-head">
+              <span>{activeDaysThisWeek} of 3 days</span>
+              <span>{Math.round((activeDaysThisWeek / 3) * 100)}%</span>
+            </div>
+            <span className="home-baseline-track"><i style={{ width: `${Math.min(activeDaysThisWeek / 3, 1) * 100}%` }} /></span>
+          </div>
+          <div className="home-baseline-actions">
+            <button type="button" onClick={() => handleQuickAdd('sleep')}><Moon size={14} /> Log sleep</button>
+            <button type="button" onClick={handleMoodPrompt}><MessageCircle size={14} /> Check in</button>
+            <button type="button" onClick={() => handleQuickAdd('task')}><CheckSquare size={14} /> Add a task</button>
+            <button type="button" onClick={() => handleQuickAdd('meal')}><Utensils size={14} /> Log a meal</button>
+          </div>
+        </section>
+      )}
+
       {/* Mobile FAB — fixed bottom-right, hidden on desktop via CSS */}
       {fabOpen && <div className="home-fab-overlay" onClick={() => setFabOpen(false)} aria-hidden="true" />}
       {fabOpen && (
@@ -634,6 +676,7 @@ function HomeOverviewDashboard({ onNavigate }: HomeOverviewDashboardProps) {
           focusRequest={captureRequest}
           moodScore={todayMood}
           onMood={handleMood}
+          moodRequest={moodRequest}
           recentCaptures={recentCaptures}
           captureCount={todaysCaptures.length}
         />
