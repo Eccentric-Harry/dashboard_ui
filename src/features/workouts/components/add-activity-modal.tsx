@@ -162,10 +162,12 @@ function AddActivityModal({ isOpen, onClose, onSuccess, isEdit, initialData }: A
     <div className="workouts-modal-backdrop" onClick={requestClose}>
       <div
         className="workouts-modal-popover"
+        role="dialog"
+        aria-modal="true"
         onClick={e => e.stopPropagation()}
         style={{ width: 'min(540px, calc(100vw - 42px))', maxWidth: 'none' }}
       >
-        <button className="workouts-modal-close" onClick={requestClose} type="button">
+        <button className="workouts-modal-close" onClick={requestClose} type="button" aria-label="Close">
           <X size={16} />
         </button>
 

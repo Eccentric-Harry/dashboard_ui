@@ -35,6 +35,20 @@ export interface LedgerEntry {
   subscriptionId: string | null
   /** Savings goal this row sets aside for (transfer-out), takes out of (transfer-in), or was bought from (spending). */
   goalId: string | null
+  /** Months the payment covers, as stored; null/absent reads as 1. Read it through `coverageOf`. */
+  coversMonths?: number | null
+  /** Set only by `spreadEntries`: this row is one month's share of a longer payment. */
+  share?: MonthShare
+}
+
+/** One month's part of a payment that covers several. */
+export interface MonthShare {
+  /** 0 = the month it was paid in. */
+  index: number
+  months: number
+  /** What was actually paid, and when. */
+  total: number
+  paidOn: string
 }
 
 export interface BudgetConfig {
@@ -117,6 +131,9 @@ const clockTime = (at: Date): string | null =>
 const normalizeType = (kind: TxKind): TransactionType =>
   kind === 'income' ? 'Income' : kind === 'spending' ? 'Expense' : 'Transfer'
 
+const newestFirst = (entries: LedgerEntry[]): LedgerEntry[] =>
+  entries.sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at || b.id.localeCompare(a.id))
+
 /** Every transaction across `logs`, newest first. */
 export function flattenLogs(logs: DailyFinancialLog[]): LedgerEntry[] {
   const out: LedgerEntry[] = []
@@ -139,12 +156,78 @@ export function flattenLogs(logs: DailyFinancialLog[]): LedgerEntry[] {
           time: clockTime(at),
           subscriptionId: tx.subscriptionId ?? null,
           goalId: tx.goalId ?? null,
+          coversMonths: tx.coversMonths ?? null,
         })
       }
     }
   }
-  return out.sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at || b.id.localeCompare(a.id))
+  return newestFirst(out)
 }
+
+// ---------- Payments that cover several months ----------
+//
+// The ledger answers two different questions. *What left my account?* reads the rows as
+// logged (`flattenLogs`): the balance, the wallet, the ledger, whether a bill is paid.
+// *What did this month cost me?* reads them through `spreadEntries`: a yearly plan paid in
+// December is a twelfth of its price in December and in each of the eleven months after,
+// so the hero, the budget, the breakdown and every trend see a year as a year.
+
+/** The longest stretch one payment can be spread over (backend `MoneyFlow.MAX_COVER_MONTHS`). */
+export const MAX_COVER_MONTHS = 24
+
+/** Months a row counts in: only spending that isn't a savings-goal purchase is ever spread. */
+export function coverageOf(entry: Pick<LedgerEntry, 'kind' | 'goalId' | 'coversMonths'>): number {
+  if (entry.kind !== 'spending' || entry.goalId || !entry.coversMonths) return 1
+  return Math.min(MAX_COVER_MONTHS, Math.max(1, Math.trunc(entry.coversMonths)))
+}
+
+/**
+ * `amount` split over `months`, equal to the paisa; the first month carries the rounding
+ * remainder so the shares add back up to what was paid (backend `MoneyFlow.shareIn`).
+ */
+export function monthShares(amount: number, months: number): number[] {
+  if (months <= 1) return [amount]
+  const paise = Math.round(amount * 100)
+  const share = Math.floor(paise / months)
+  return Array.from({ length: months }, (_, i) => (i === 0 ? paise - share * (months - 1) : share) / 100)
+}
+
+/** 'YYYY-MM' plus `by` months. */
+export function shiftMonth(monthKey: string, by: number): string {
+  const [y, m] = monthKey.split('-').map(Number)
+  return isoDate(new Date(y, m - 1 + by, 1)).slice(0, 7)
+}
+
+/**
+ * The ledger as months pay for it: a payment covering several months becomes one row per
+ * month, each with that month's share. The first stays on the day it was paid; the rest land
+ * on the 1st — the cost is known from the start of the month. Includes months still to come,
+ * so always narrow with `entriesInMonth`. Never use it for the balance or for bill payments.
+ */
+export function spreadEntries(entries: LedgerEntry[]): LedgerEntry[] {
+  if (!entries.some((e) => coverageOf(e) > 1)) return entries
+  const out: LedgerEntry[] = []
+  for (const e of entries) {
+    const months = coverageOf(e)
+    if (months === 1) {
+      out.push(e)
+      continue
+    }
+    monthShares(e.amount, months).forEach((amount, index) => {
+      const share: MonthShare = { index, months, total: e.amount, paidOn: e.day }
+      if (index === 0) {
+        out.push({ ...e, amount, share })
+        return
+      }
+      const day = `${shiftMonth(e.day.slice(0, 7), index)}-01`
+      out.push({ ...e, amount, share, day, at: new Date(`${day}T00:00:00`).getTime(), time: null })
+    })
+  }
+  return newestFirst(out)
+}
+
+/** A share of something paid in an earlier month — it counts, but nothing happened that day. */
+export const isCarried = (entry: Pick<LedgerEntry, 'share'>): boolean => (entry.share?.index ?? 0) > 0
 
 export const entriesInMonth = (entries: LedgerEntry[], monthKey: string): LedgerEntry[] =>
   entries.filter((e) => e.day.startsWith(monthKey))
@@ -161,9 +244,15 @@ export function budgetConfigOf(account?: { budgetScope?: BudgetScope; fixedCateg
 const fixedSetOf = (config: BudgetConfig): Set<string> =>
   new Set(config.fixedCategories.map((c) => c.trim().toLowerCase()))
 
-/** A fixed cost: a fixed category, or a payment against a recurring bill. */
-export function isFixedEntry(entry: Pick<LedgerEntry, 'category' | 'subscriptionId'>, config: BudgetConfig): boolean {
-  return Boolean(entry.subscriptionId) || fixedSetOf(config).has(entry.category.trim().toLowerCase())
+/**
+ * A fixed cost: a fixed category, a payment against a recurring bill, or anything paid up
+ * front for several months (a commitment, however it's filed).
+ */
+export function isFixedEntry(
+  entry: Pick<LedgerEntry, 'category' | 'subscriptionId' | 'coversMonths'>,
+  config: BudgetConfig,
+): boolean {
+  return Boolean(entry.subscriptionId) || (entry.coversMonths ?? 1) > 1 || fixedSetOf(config).has(entry.category.trim().toLowerCase())
 }
 
 /**
@@ -195,6 +284,11 @@ export interface MoneySummary {
   setAside: number
   /** Money taken back out of goals, incl. what paid for a goal purchase (included in `transferIn`). */
   takenOut: number
+  /**
+   * The part of this period's payments that later months will pay for (included in
+   * `spending`). Only non-zero over rows as logged; `spreadEntries` has already moved it.
+   */
+  paidAhead: number
   income: number
   transferOut: number
   transferIn: number
@@ -206,7 +300,7 @@ export interface MoneySummary {
 
 export function summarize(entries: LedgerEntry[], config: BudgetConfig): MoneySummary {
   const s: MoneySummary = {
-    spending: 0, budgeted: 0, fixed: 0, fromSavings: 0, setAside: 0, takenOut: 0,
+    spending: 0, budgeted: 0, fixed: 0, fromSavings: 0, setAside: 0, takenOut: 0, paidAhead: 0,
     income: 0, transferOut: 0, transferIn: 0, net: 0, count: 0, spendingCount: 0,
   }
   for (const e of entries) {
@@ -215,6 +309,7 @@ export function summarize(entries: LedgerEntry[], config: BudgetConfig): MoneySu
     if (e.kind === 'spending') {
       s.spending += e.amount
       s.spendingCount++
+      if (!e.share && coverageOf(e) > 1) s.paidAhead += e.amount - monthShares(e.amount, coverageOf(e))[0]
       if (countsTowardBudget(e, config)) s.budgeted += e.amount
       if (e.goalId) s.fromSavings += e.amount
       else if (isFixedEntry(e, config)) s.fixed += e.amount

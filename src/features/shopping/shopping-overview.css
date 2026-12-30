@@ -1009,6 +1009,8 @@
 
 .shopping-modal-form {
   display: grid;
+  /* minmax(0, …): a wide select or date field must shrink, not push the form past the edge. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 12px;
 }
@@ -1362,21 +1364,7 @@
     justify-content: space-between;
   }
 
-  .shopping-modal-backdrop {
-    align-items: end;
-    padding: 0;
-  }
-
-  .shopping-edit-modal {
-    width: 100%;
-    border-radius: 26px 26px 0 0;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .shopping-field input,
-  .shopping-field select {
-    font-size: 16px;
-  }
+  /* The modals become bottom sheets in styles/modal-sheets.css. */
 }
 
 @media (max-width: 480px) {

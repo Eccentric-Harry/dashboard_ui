@@ -92,10 +92,10 @@ function LogSleepModal({ isOpen, onClose, onSuccess }: LogSleepModalProps) {
     <>
     <div className="workouts-modal-backdrop" onClick={requestClose}>
       <div
-        className="workouts-modal-popover sleep-modal-popover"
+        className="workouts-modal-popover sleep-modal-popover" role="dialog" aria-modal="true" aria-label="Log sleep"
         onClick={e => e.stopPropagation()}
       >
-        <button className="workouts-modal-close" onClick={requestClose} type="button">
+        <button className="workouts-modal-close" onClick={requestClose} type="button" aria-label="Close">
           <X size={16} />
         </button>
 

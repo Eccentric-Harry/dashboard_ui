@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Image as ImageIcon, Link2, Loader2, Trash2, X } from 'lucide-react'
+import { focusForEdit } from '@/lib/keyboard-inset'
 import { cn } from '@/lib/utils'
 import { looksLikeLink, previewFromUrl } from '@/lib/wishlist'
 import type { LinkPreview, WishPriority, WishlistItem, WishlistPayload } from '@/types/wishlist'
@@ -70,7 +71,7 @@ export function WishModal({ open, wish, initialLink, onClose, onSave, onPreview,
     /* eslint-enable react-hooks/set-state-in-effect */
     touched.current = new Set(wish ? (['name', 'store', 'price', 'image'] as Field[]) : [])
     lastRead.current = wish?.url ?? null
-    window.setTimeout(() => (wish ? nameRef : linkRef).current?.focus(), 30)
+    window.setTimeout(() => (wish ? focusForEdit(nameRef.current) : linkRef.current?.focus()), 30)
   }, [open, wish, initialLink])
 
   /** Writes what a link said into every field the user hasn't typed in. */

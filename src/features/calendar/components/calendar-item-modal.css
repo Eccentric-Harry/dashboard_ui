@@ -990,6 +990,12 @@
     padding-left: 16px;
   }
 
+  /* Wide enough for "10:00 AM" at the 16px phones need (modal-sheets.css). */
+  .cal-time-input {
+    width: 92px;
+    padding: 0 8px;
+  }
+
   .cal-foot {
     padding: 12px 16px 16px;
   }

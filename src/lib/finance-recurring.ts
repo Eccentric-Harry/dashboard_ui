@@ -7,7 +7,7 @@
 // bill name against whatever month/category the ledger happened to be filtered to.)
 
 import type { BillingUnit, SubscriptionDTO } from '@/types/finance'
-import type { LedgerEntry } from '@/lib/finance-ledger'
+import { MAX_COVER_MONTHS, monthShares, type LedgerEntry } from '@/lib/finance-ledger'
 
 export type BillState = 'paid' | 'due-today' | 'due-soon' | 'overdue' | 'upcoming' | 'unscheduled'
 
@@ -85,8 +85,24 @@ export function monthlyCostOf(sub: SubscriptionDTO): number {
   if (sub.monthlyCost != null) return sub.monthlyCost
   const unit = unitOf(sub)
   const count = countOf(sub)
+  if (unit === 'YEAR') return sub.cost / (12 * count)
   return unit === 'MONTH' ? sub.cost / count : (sub.cost * 30.4375) / cycleDaysOf(unit, count)
 }
+
+/** Whole months one payment pays for: yearly → 12, quarterly → 3, 28 days → 1 (backend `MoneyFlow.cycleMonths`). */
+export function cycleMonthsOf(sub: Pick<SubscriptionDTO, 'intervalUnit' | 'intervalCount'>): number {
+  const count = countOf(sub)
+  const months = {
+    DAY: Math.round(count / 30.4375),
+    WEEK: Math.round((7 * count) / 30.4375),
+    MONTH: count,
+    YEAR: 12 * count,
+  }[unitOf(sub)]
+  return Math.min(MAX_COVER_MONTHS, Math.max(1, months))
+}
+
+/** What paying this bill adds to the month it's paid in — a share, when it covers several. */
+export const monthCostWhenPaid = (sub: SubscriptionDTO): number => monthShares(sub.cost, cycleMonthsOf(sub))[0]
 
 export function cycleLabel(sub: Pick<SubscriptionDTO, 'intervalUnit' | 'intervalCount'>): string {
   const unit = unitOf(sub)

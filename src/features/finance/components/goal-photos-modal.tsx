@@ -227,9 +227,11 @@ export function GoalReasonModal({ isOpen, goal, color, onSave, onClose }: GoalRe
               />
               <small className="fin-form-hint">It shows on the goal — the line you'll read when the money's tempted elsewhere.</small>
             </div>
-            <button type="submit" className="add-tx-submit" disabled={!text.trim() || saving}>
-              {saving ? <Loader2 className="spinner" size={18} /> : 'Add reason'}
-            </button>
+            <div className="fin-form-actions">
+              <button type="submit" className="add-tx-submit" disabled={!text.trim() || saving}>
+                {saving ? <Loader2 className="spinner" size={18} /> : 'Add reason'}
+              </button>
+            </div>
           </form>
         </div>
       </div>

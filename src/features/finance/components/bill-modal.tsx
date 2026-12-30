@@ -7,7 +7,7 @@ import { financeService } from '@/services/finance-service'
 import { useConfirmClose } from '@/hooks/use-confirm-close'
 import { getErrorMessage } from '@/lib/errors'
 import { localToday } from '@/lib/finance-ledger'
-import { cycleLabel, monthlyCostOf } from '@/lib/finance-recurring'
+import { cycleLabel, cycleMonthsOf, monthlyCostOf } from '@/lib/finance-recurring'
 import { cn } from '@/lib/utils'
 import { getConsistentColor, getIconForCategory } from '../utils'
 
@@ -192,6 +192,13 @@ export function BillModal({ isOpen, bill, nextDue, onClose, onSaved, onDelete }:
                 />
               </div>
             </div>
+
+            {cycleMonthsOf({ intervalUnit: unit, intervalCount: count }) > 1 && (
+              <p className="fin-bill-spread-note">
+                Each payment is shared across the {cycleMonthsOf({ intervalUnit: unit, intervalCount: count })} months it
+                covers, so no single month carries it all.
+              </p>
+            )}
 
             <div className="form-group">
               <label>Files payments under</label>

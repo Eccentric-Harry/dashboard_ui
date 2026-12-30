@@ -113,7 +113,7 @@ function ExportTransactionsModal({ open, entries, onClose }: ExportTransactionsM
   useEffect(() => {
     if (!open || !startDate) return
     const current = localToday()
-    const loadedSince = shiftDays(current, -365)
+    const loadedSince = shiftDays(current, -731)
     if (startDate >= loadedSince) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setHistoricalEntries(null)
@@ -123,7 +123,7 @@ function ExportTransactionsModal({ open, entries, onClose }: ExportTransactionsM
     }
 
     let cancelled = false
-    const days = Math.max(365, calendarDaysBetween(startDate, current) + 1)
+    const days = Math.max(731, calendarDaysBetween(startDate, current) + 1)
     setHistoryLoading(true)
     setHistoryError(false)
     void financeService.getDailyLogs(days).then((result) => {

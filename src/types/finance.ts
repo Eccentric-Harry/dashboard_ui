@@ -32,6 +32,8 @@ export interface FinancialTransaction {
   subscriptionId?: string | null;
   /** Set when this row moves money into / out of a savings goal, or is a purchase made from one. */
   goalId?: string | null;
+  /** Months this expense is spread over, the payment month included (12 = a yearly plan). Null reads as 1. */
+  coversMonths?: number | null;
   timestamp: string;
 }
 
@@ -118,6 +120,8 @@ export interface TransactionRequest {
   subscriptionId?: string;
   /** Omitted on edit keeps the existing goal link. */
   goalId?: string;
+  /** Expenses only, 1–24. Omitted on edit keeps the stored value; 1 = just the month it was paid. */
+  coversMonths?: number;
   date: string;
 }
 
@@ -166,6 +170,7 @@ export interface TransactionDTO {
   direction?: TransferDirection | null;
   subscriptionId?: string | null;
   goalId?: string | null;
+  coversMonths?: number | null;
   date: string;
 }
 

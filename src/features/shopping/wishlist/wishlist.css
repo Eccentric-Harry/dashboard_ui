@@ -1164,13 +1164,36 @@
     height: 34px;
   }
 
+  /* The photo beside the name it belongs to; every other field gets the sheet's full width. */
   .wish-modal-grid {
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto 28px;
+    gap: 8px 12px;
   }
 
-  .wish-modal .shopping-field-row.is-even {
-    grid-template-columns: 1fr;
+  .wish-modal-photo,
+  .wish-modal-fields {
+    display: contents;
+  }
+
+  .wish-modal-photo .wish-photo {
+    grid-row: 1 / 3;
+    width: 96px;
+  }
+
+  .wish-modal-photo .wish-photo-change {
+    grid-area: 2 / 2;
+    justify-self: start;
+    padding: 0 11px;
+  }
+
+  .wish-modal-fields > :first-child {
+    grid-area: 1 / 2;
+  }
+
+  .wish-modal-fields > :not(:first-child) {
+    grid-column: 1 / -1;
+    margin-top: 4px;
   }
 }
 

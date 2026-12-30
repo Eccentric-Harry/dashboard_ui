@@ -12,7 +12,7 @@
 
 import type { DailyFinancialLog, FinanceAccount, LendingRecord, SavingsGoal, SavingsGoalKind } from '@/types/finance'
 import { addDaysIso, inr, isoDate, type Insight } from '@/lib/insights/engine'
-import { flattenLogs, isFromSavings, type BudgetConfig, type LedgerEntry } from './finance-ledger'
+import { flattenLogs, isCarried, isFixedEntry, isFromSavings, type BudgetConfig, type LedgerEntry } from './finance-ledger'
 
 export const DEFAULT_PAYDAY = 1
 const DAY_MS = 86_400_000
@@ -317,6 +317,7 @@ export interface MonthCapacity {
 
 interface CapacityInput {
   account: Pick<FinanceAccount, 'monthlyBudget' | 'takeHomeMonthly'> | null
+  /** Spread over the months they cover (`spreadEntries`), so a yearly plan isn't one bad month. */
   entries: LedgerEntry[]
   config: BudgetConfig
   plans: GoalPlan[]
@@ -342,7 +343,8 @@ export function monthCapacity({ account, entries, config, plans, today, billsMon
   const perMonth = months
     .map((key) => {
       const rows = entries.filter((e) => e.day.startsWith(key))
-      if (rows.length === 0) return null
+      // A share carried from an earlier payment isn't a month of history on its own.
+      if (rows.every(isCarried)) return null
       let spending = 0
       let fixed = 0
       let sentHome = 0
@@ -350,7 +352,7 @@ export function monthCapacity({ account, entries, config, plans, today, billsMon
       for (const e of rows) {
         if (e.kind === 'spending' && !isFromSavings(e)) {
           spending += e.amount
-          if (e.subscriptionId || config.fixedCategories.some((c) => c.toLowerCase() === e.category.toLowerCase())) fixed += e.amount
+          if (isFixedEntry(e, config)) fixed += e.amount
         } else if (e.kind === 'transfer-out' && !e.goalId && !KEPT_CATEGORIES.has(e.category.toLowerCase())) {
           sentHome += e.amount
         } else if (e.kind === 'income') {
@@ -441,6 +443,7 @@ export function leftoverOffer({
   budget,
   today,
 }: {
+  /** Spread over the months they cover (`spreadEntries`). */
   entries: LedgerEntry[]
   config: BudgetConfig
   budget: number | null
@@ -449,12 +452,11 @@ export function leftoverOffer({
   if (!budget || budget <= 0 || Number(today.slice(8, 10)) > 10) return null
   const monthKey = monthKeyBefore(today, 1)
   const rows = entries.filter((e) => e.day.startsWith(monthKey))
-  if (rows.length === 0) return null
+  if (rows.every(isCarried)) return null
   let budgeted = 0
   for (const e of rows) {
     if (e.kind !== 'spending' || e.goalId) continue
-    const fixed = Boolean(e.subscriptionId) || config.fixedCategories.some((c) => c.toLowerCase() === e.category.toLowerCase())
-    if (config.scope === 'ALL' || !fixed) budgeted += e.amount
+    if (config.scope === 'ALL' || !isFixedEntry(e, config)) budgeted += e.amount
   }
   const amount = Math.floor((budget - budgeted) / 10) * 10
   if (amount < 100) return null

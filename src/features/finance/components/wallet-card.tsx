@@ -69,6 +69,10 @@ function WalletCard({
   const movedOut = summary.transferOut - summary.setAside
   const moneyIn = summary.income + (summary.transferIn - summary.takenOut) + fromGoals
   const moneyOut = summary.spending + movedOut + saved
+  // A yearly plan leaves the account in one go, but only its first month is this month's
+  // spending; the rest is named apart so "Spent" agrees with the hero beside it.
+  const paidAhead = summary.paidAhead
+  const spent = summary.spending - paidAhead
   const scale = Math.max(moneyIn, moneyOut, 1)
   const moved = moneyIn > 0 || moneyOut > 0
   const kept = moneyIn - moneyOut
@@ -134,16 +138,20 @@ function WalletCard({
             <span
               className="fin-flow-track"
               role="img"
-              aria-label={`Spent ${inr(summary.spending)}, moved ${inr(movedOut)}, saved ${inr(saved)}, kept ${inr(Math.max(kept, 0))}`}
+              aria-label={`Spent ${inr(spent)}, paid ahead ${inr(paidAhead)}, moved ${inr(movedOut)}, saved ${inr(saved)}, kept ${inr(Math.max(kept, 0))}`}
             >
-              <i className="is-spent" style={{ width: `${(summary.spending / scale) * 100}%` }} />
+              <i className="is-spent" style={{ width: `${(spent / scale) * 100}%` }} />
+              {paidAhead > 0 && <i className="is-ahead" style={{ width: `${(paidAhead / scale) * 100}%` }} />}
               {movedOut > 0 && <i className="is-moved" style={{ width: `${(movedOut / scale) * 100}%` }} />}
               {saved > 0 && <i className="is-saved" style={{ width: `${(saved / scale) * 100}%` }} />}
               {kept > 0 && <i className="is-kept" style={{ width: `${(kept / scale) * 100}%` }} />}
             </span>
             {moved ? (
               <p className="fin-flow-key">
-                <span className="is-spent">Spent {inr(summary.spending)}</span>
+                <span className="is-spent">Spent {inr(spent)}</span>
+                {paidAhead > 0 && (
+                  <span className="is-ahead" title="Paid this month for the months to come">Paid ahead {inr(paidAhead)}</span>
+                )}
                 {movedOut > 0 && <span className="is-moved">Moved {inr(movedOut)}</span>}
                 {saved > 0 && <span className="is-saved">Saved {inr(saved)}</span>}
                 {kept > 0 && <span className="is-kept">Kept {inr(kept)}</span>}

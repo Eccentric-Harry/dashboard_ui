@@ -4,6 +4,7 @@
 // Pure over module state — `resolveGuestFinance` returns null for anything it doesn't own.
 
 import { dummyFinanceLogs, dummySubscriptions } from './dummy-data';
+import { cycleMonthsOf } from '@/lib/finance-recurring';
 import {
   budgetConfigOf,
   countsTowardBudget,
@@ -11,6 +12,8 @@ import {
   flattenLogs,
   isFixedEntry,
   localToday,
+  MAX_COVER_MONTHS,
+  spreadEntries,
   txKind,
 } from '@/lib/finance-ledger';
 import type {
@@ -101,6 +104,7 @@ interface TxBody {
   direction?: 'OUT' | 'IN';
   subscriptionId?: string;
   goalId?: string;
+  coversMonths?: number;
   date: string;
 }
 
@@ -113,6 +117,11 @@ function insert(body: TxBody, id: string, timestamp: string): TransactionDTO {
     direction: body.type === 'Transfer' ? (body.direction === 'IN' ? 'IN' : 'OUT') : null,
     subscriptionId: body.subscriptionId ?? null,
     goalId: body.goalId || null,
+    // MoneyFlow.normalizeCoverage: only spending that isn't a goal purchase is ever spread.
+    coversMonths:
+      body.coversMonths && body.type === 'Expense' && !body.goalId
+        ? Math.min(MAX_COVER_MONTHS, Math.max(1, body.coversMonths))
+        : null,
     timestamp,
   };
   const log = logFor(body.date);
@@ -170,6 +179,7 @@ export function resolveGuestFinance(url: URL, method: string, rawBody?: string):
           subscriptionId: next.subscriptionId ?? old.subscriptionId ?? undefined,
           // Omitted keeps the goal link; '' unlinks it (FinanceService.updateTransaction).
           goalId: next.goalId !== undefined ? next.goalId : old.goalId ?? undefined,
+          coversMonths: next.coversMonths ?? old.coversMonths ?? undefined,
         },
         old.id,
         stampFor(next.date, new Date(old.timestamp)),
@@ -247,6 +257,7 @@ export function resolveGuestFinance(url: URL, method: string, rawBody?: string):
       category: sub.category ?? 'Subscriptions',
       type: 'Expense',
       subscriptionId: sub.id,
+      coversMonths: cycleMonthsOf(sub) > 1 ? cycleMonthsOf(sub) : undefined,
       date: day,
     }, `ftx-guest-${Date.now()}`, stampFor(day)));
   }
@@ -260,7 +271,16 @@ export function resolveGuestFinance(url: URL, method: string, rawBody?: string):
       return ok(null);
     }
     if (method === 'PUT') {
-      subscriptions[index] = toSubscription(subMatch[1], body());
+      const saved = toSubscription(subMatch[1], body());
+      subscriptions[index] = saved;
+      // FinanceService.spreadPastPayments: payments logged before the cycle was known.
+      const months = cycleMonthsOf(saved);
+      if (months > 1) {
+        for (const tx of logs.flatMap((l) => Object.values(l.transactions).flat())) {
+          if (tx.subscriptionId !== saved.id || tx.coversMonths != null) continue;
+          if (tx.amount >= saved.cost * 0.5 && tx.amount <= saved.cost * 2) tx.coversMonths = months;
+        }
+      }
       return ok(subscriptions[index]);
     }
   }
@@ -277,7 +297,7 @@ export function resolveGuestFinance(url: URL, method: string, rawBody?: string):
   if (path.endsWith('/api/v1/dashboard/spending-summary')) {
     const month = url.searchParams.get('month') || localToday().slice(0, 7);
     const config = budgetConfigOf(account);
-    const entries = flattenLogs(logs).filter((e) => e.day.startsWith(month));
+    const entries = spreadEntries(flattenLogs(logs)).filter((e) => e.day.startsWith(month));
     const spending = entries.filter((e) => e.kind === 'spending');
     const sumOf = (rows: typeof entries) => rows.reduce((s, e) => s + e.amount, 0);
     const totalSpent = sumOf(spending);

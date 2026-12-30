@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Modals on phones: one bottom-sheet grammar.
+
+   Every dialog keeps its own desktop look in its feature's CSS; below 768px the
+   ones listed here become a sheet that
+     · is never taller than what's visible (keyboard included — --viewport-*
+       come from lib/keyboard-inset.ts),
+     · keeps its title and close button still while the form scrolls,
+     · keeps its actions pinned above the keyboard,
+     · sits above the dock, the avatar and the floating buttons (they step out
+       while a dialog is open: they are fixed siblings with their own z-index,
+       and used to cover Save).
+
+   Selectors carry `html body` because feature CSS loads after this file.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* The page behind holds still, and the floating chrome gets out of the way. */
+  html:has([aria-modal='true']) {
+    overflow: hidden;
+  }
+
+  html body:has([aria-modal='true']) :is(.side-rail, .side-rail button.rail-spiral-btn, .mobile-profile-trigger, .floating-add) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* iOS zooms the page into any field set smaller than 16px, and never zooms back. */
+  html body :is(.finance-modal-popover, .shopping-edit-modal, .workouts-modal-popover, .learning-modal-popover, .pursuit-modal, .home-sleep-modal, .cal-composer-modal, .cv-dialog, .tasks-add-entry-modal)[class][class]
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], .fin-amount-field input, .shopping-amount input), select, textarea) {
+    font-size: 16px;
+  }
+
+  /* Dialogs that already are sheets (or cards) only need to stay out from under the keyboard. */
+  html body :is(.pursuit-modal-backdrop, .home-sleep-modal-backdrop, .cal-modal-backdrop, .cv-dialog-backdrop, .tasks-add-modal-overlay) {
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 12px) + var(--viewport-top, 0px));
+    padding-bottom: var(--viewport-bottom, 0px);
+  }
+
+  html body :is(.pursuit-modal, .home-sleep-modal, .cal-composer-modal, .tasks-add-entry-modal) {
+    max-height: 100%;
+  }
+
+  html body :is(.finance-modal-backdrop, .shopping-modal-backdrop, .workouts-modal-backdrop, .learning-modal-backdrop) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    padding: calc(max(env(safe-area-inset-top, 0px), 12px) + var(--viewport-top, 0px)) 0 var(--viewport-bottom, 0px);
+  }
+
+  html body :is(.finance-modal-backdrop, .shopping-modal-backdrop, .workouts-modal-backdrop, .learning-modal-backdrop)
+    > :is(.finance-modal-popover, .shopping-edit-modal, .workouts-modal-popover, .learning-modal-popover) {
+    --sheet-foot: calc(16px + env(safe-area-inset-bottom, 0px));
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100% !important; /* a few modals set their desktop width inline */
+    max-width: none;
+    height: auto;
+    max-height: 100%;
+    padding: 20px 18px 0 !important; /* .add-tx-modal sets its own with !important */
+    overflow: hidden;
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+    background: #fcfdfb;
+    animation: modal-sheet-rise 0.28s cubic-bezier(0.32, 0.9, 0.35, 1);
+  }
+
+  /* These scroll as a whole: their forms are short, or have no single body to hold still. */
+  html body div[role='presentation'] > :is(.learning-modal-popover, .fin-export-modal, .fin-goal-photos-modal),
+  html body .workouts-modal-backdrop > .workouts-modal-popover[class] {
+    padding-bottom: var(--sheet-foot) !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The form is the only thing that scrolls. The side padding is room for focus rings. */
+  html body .finance-modal-popover > .add-tx-form,
+  html body .shopping-edit-modal > .shopping-modal-form {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-inline: -4px;
+    padding: 2px 4px var(--sheet-foot) !important; /* add-food pads its form inline */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: inherit;
+    scroll-padding-block: 12px 84px;
+    scrollbar-width: none;
+  }
+
+  html body .finance-modal-popover > .add-tx-form::-webkit-scrollbar,
+  html body .shopping-edit-modal > .shopping-modal-form::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* …unless its actions carry that space themselves, pinned to the bottom edge. */
+  html body :is(.add-tx-form, .shopping-modal-form):has(.fin-form-actions, .shopping-modal-actions) {
+    padding-bottom: 0 !important;
+  }
+
+  html body .finance-modal-popover > .add-tx-form .fin-form-actions,
+  html body .shopping-edit-modal .shopping-modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -4px;
+    padding: 10px 4px var(--sheet-foot);
+    background: inherit;
+  }
+
+  html body :is(.finance-modal-close, .shopping-modal-close, .workouts-modal-close, .learning-modal-close) {
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    z-index: 3;
+  }
+
+  html body .shopping-modal-actions :is(.shopping-modal-save, .shopping-modal-delete, .shopping-ghost-btn) {
+    height: 44px;
+  }
+
+  html body .shopping-modal-actions .shopping-modal-save {
+    flex: 1;
+  }
+}
+
+@keyframes modal-sheet-rise {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  html body :is(.finance-modal-backdrop, .shopping-modal-backdrop, .workouts-modal-backdrop, .learning-modal-backdrop)
+    > :is(.finance-modal-popover, .shopping-edit-modal, .workouts-modal-popover, .learning-modal-popover) {
+    animation: none;
+  }
+}

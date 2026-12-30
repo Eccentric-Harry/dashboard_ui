@@ -181,9 +181,11 @@ export function EditBudgetModal({
 
             {error && <p className="add-tx-error">{error}</p>}
 
-            <button type="submit" className="add-tx-submit" disabled={loading}>
-              {loading ? <Loader2 className="spinner" size={18} /> : 'Save budget'}
-            </button>
+            <div className="fin-form-actions">
+              <button type="submit" className="add-tx-submit" disabled={loading}>
+                {loading ? <Loader2 className="spinner" size={18} /> : 'Save budget'}
+              </button>
+            </div>
           </form>
         </div>
       </div>

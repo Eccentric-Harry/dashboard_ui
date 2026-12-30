@@ -32,8 +32,10 @@ import {
   entriesInMonth,
   FAMILY_CATEGORY,
   flattenLogs,
+  isCarried,
   localToday,
   monthOptions,
+  spreadEntries,
   summarize,
   type LedgerEntry,
 } from '@/lib/finance-ledger'
@@ -197,9 +199,17 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
   const entries = useMemo(() => flattenLogs(logs), [logs])
   const monthEntries = useMemo(() => entriesInMonth(entries, selectedMonthKey), [entries, selectedMonthKey])
   const summary = useMemo(() => summarize(monthEntries, config), [monthEntries, config])
+  // The same rows as months pay for them: a yearly plan is a twelfth in each of its months.
+  // Spending, the budget and the breakdown read this; the wallet, the ledger and the bills
+  // read the rows as they were paid.
+  const countedEntries = useMemo(() => spreadEntries(entries), [entries])
+  const monthCounted = useMemo(() => entriesInMonth(countedEntries, selectedMonthKey), [countedEntries, selectedMonthKey])
+  const spendSummary = useMemo(() => summarize(monthCounted, config), [monthCounted, config])
+  const carried = useMemo(() => monthCounted.filter(isCarried), [monthCounted])
+  // A month whose only cost is a share of something paid earlier is still worth opening.
   const months = useMemo(
-    () => monthOptions(entries, today.slice(0, 7), selectedMonthKey),
-    [entries, today, selectedMonthKey],
+    () => monthOptions(countedEntries.filter((e) => e.day <= today || !isCarried(e)), today.slice(0, 7), selectedMonthKey),
+    [countedEntries, today, selectedMonthKey],
   )
   const spendingCategories = useMemo(
     () => [...new Set(entries.filter((e) => e.kind === 'spending').map((e) => e.category))],
@@ -280,14 +290,14 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
   )
   const billsMonthly = useMemo(() => (subscriptions ?? []).reduce((s, b) => s + monthlyCostOf(b), 0), [subscriptions])
   const capacity = useMemo(
-    () => monthCapacity({ account: settings ?? null, entries, config, plans, today, billsMonthly }),
-    [settings, entries, config, plans, today, billsMonthly],
+    () => monthCapacity({ account: settings ?? null, entries: countedEntries, config, plans, today, billsMonthly }),
+    [settings, countedEntries, config, plans, today, billsMonthly],
   )
   const payLines = useMemo(() => paydayPlan(plans), [plans])
   const lead = useMemo(() => leadGoal(plans), [plans])
   const leftover = useMemo(
-    () => leftoverOffer({ entries, config, budget: monthlyBudget, today }),
-    [entries, config, monthlyBudget, today],
+    () => leftoverOffer({ entries: countedEntries, config, budget: monthlyBudget, today }),
+    [countedEntries, config, monthlyBudget, today],
   )
   const goalNudge = useMemo<GoalNudge | null>(() => {
     const saving = plans.filter(isSaving)
@@ -423,7 +433,10 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
   }
 
   // ── Mutations ─────────────────────────────────────────────────────────────
-  const openEntry = (entry: LedgerEntry) =>
+  const openEntry = (row: LedgerEntry) => {
+    // A month's share opens the payment it came from.
+    const entry = row.share ? entries.find((e) => e.id === row.id) : row
+    if (!entry) return
     setTxModal({
       tab: 'Transaction',
       edit: {
@@ -435,8 +448,10 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
         direction: entry.direction,
         date: entry.day,
         goalId: entry.goalId,
+        coversMonths: entry.coversMonths,
       },
     })
+  }
 
   const confirmDelete = async () => {
     const target = deleteTarget
@@ -712,7 +727,7 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
           burndown={engine.burndown}
           days={engine.days}
           comparison={engine.comparison}
-          summary={summary}
+          summary={spendSummary}
           budget={monthlyBudget}
           scope={config.scope}
           loading={loading}
@@ -741,7 +756,7 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
             each pair stretched to one height; Sent home and the ledger take the full width. */}
         <div className="fin-slot fin-slot--breakdown">
           <SpendingOverviewCard
-            monthEntries={monthEntries}
+            monthEntries={monthCounted}
             config={config}
             selectedCategory={selectedCategory}
             onCategorySelect={(category) => {
@@ -805,6 +820,7 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
         <div ref={ledgerRef} className="fin-slot fin-slot--wide fin-scroll-anchor">
           <TransactionsCard
             entries={monthEntries}
+            carried={carried}
             exportEntries={entries}
             loading={loading}
             onOpen={openEntry}
@@ -892,7 +908,7 @@ function FinanceOverviewDashboard({ searchParams, onNavigate }: FinanceOverviewD
         currentBudget={monthlyBudget ?? 20000}
         currentScope={config.scope}
         currentFixed={config.fixedCategories}
-        monthEntries={monthEntries}
+        monthEntries={monthCounted}
         spendingCategories={spendingCategories}
         onClose={() => setIsEditBudgetOpen(false)}
         onSuccess={(saved) => financeActions.applyBudget(saved)}

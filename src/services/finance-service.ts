@@ -66,7 +66,8 @@ export interface FinanceServiceInterface {
 }
 
 export const financeService: FinanceServiceInterface = {
-  getDailyLogs: (days = 365) =>
+  // Two years: a payment can cover up to 24 months, so an older one still counts today.
+  getDailyLogs: (days = 731) =>
     instance.safeCall<DailyFinancialLog[]>(E.API_GET_FINANCE_DAILY_LOGS, { query: { days } }),
   getAccount: () => instance.safeCall<FinanceAccount>(E.API_GET_FINANCE_ACCOUNT),
   getBudget: () => instance.safeCall<FinanceAccount>(E.API_GET_FINANCE_BUDGET),

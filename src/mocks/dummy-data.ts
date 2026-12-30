@@ -695,6 +695,7 @@ export const dummySubscriptions: SubscriptionDTO[] = [
   { id: 'sub-jio', name: 'Jio Prepaid', cost: 399, billingDate: null, category: 'Bills', intervalUnit: 'DAY', intervalCount: 28, monthlyCost: 433.73 },
   { id: 'sub-icloud', name: 'iCloud+', cost: 75, billingDate: null, category: 'Subscriptions', intervalUnit: 'MONTH', intervalCount: 1, monthlyCost: 75 },
   { id: 'sub-airtel', name: 'Airtel Broadband', cost: 999, billingDate: null, category: 'Bills', intervalUnit: 'MONTH', intervalCount: 1, monthlyCost: 999 },
+  { id: 'sub-gym', name: 'Gym membership', cost: 9000, billingDate: null, category: 'Health', intervalUnit: 'YEAR', intervalCount: 1, monthlyCost: 750 },
 ];
 
 const lendingRecordTemplates = [
@@ -730,6 +731,8 @@ const generateFinanceLogs = (): DailyFinancialLog[] => {
   // states: paid, due soon, and one overdue (iCloud+ below is never paid this cycle).
   const anchorOffsets: Record<string, number> = {
     'sub-rent': 12, 'sub-netflix': 16, 'sub-spotify': 26, 'sub-jio': 23, 'sub-icloud': 3, 'sub-airtel': 2,
+    // Paid once, two-odd months back — the demo of a payment shared across its year.
+    'sub-gym': 70,
   };
   for (const sub of dummySubscriptions) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - anchorOffsets[sub.id]);
@@ -738,7 +741,7 @@ const generateFinanceLogs = (): DailyFinancialLog[] => {
   const billDays = new Map<string, typeof dummySubscriptions>();
   for (const sub of dummySubscriptions) {
     const anchor = new Date(`${sub.billingDate}T00:00:00`);
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < (sub.intervalUnit === 'YEAR' ? 1 : 6); k++) {
       const due = sub.intervalUnit === 'DAY'
         ? new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - k * (sub.intervalCount ?? 1))
         : new Date(anchor.getFullYear(), anchor.getMonth() - k, anchor.getDate());
@@ -785,7 +788,10 @@ const generateFinanceLogs = (): DailyFinancialLog[] => {
     if (dayOffset === 64) add('To Home', 'Money to Amma for groceries', 3000, 'Expense');
 
     for (const sub of billDays.get(dateStr) ?? []) {
-      add(sub.category ?? 'Subscriptions', sub.name, sub.cost, 'Expense', { subscriptionId: sub.id });
+      add(sub.category ?? 'Subscriptions', sub.name, sub.cost, 'Expense', {
+        subscriptionId: sub.id,
+        coversMonths: sub.intervalUnit === 'YEAR' ? 12 : null,
+      });
     }
 
     const numTx = 1 + Math.floor(dayRand() * 3);

@@ -247,9 +247,11 @@ export function GoalMoneyModal({ isOpen, mode, plan, color, initialAmount, initi
 
             {error && <p className="add-tx-error">{error}</p>}
 
-            <button type="submit" className={cn('add-tx-submit', mode === 'take-out' && 'is-quiet')} disabled={loading}>
-              {loading ? <Loader2 className="spinner" size={18} /> : mode === 'set-aside' ? 'Set it aside' : mode === 'take-out' ? 'Take it out' : 'Record the purchase'}
-            </button>
+            <div className="fin-form-actions">
+              <button type="submit" className={cn('add-tx-submit', mode === 'take-out' && 'is-quiet')} disabled={loading}>
+                {loading ? <Loader2 className="spinner" size={18} /> : mode === 'set-aside' ? 'Set it aside' : mode === 'take-out' ? 'Take it out' : 'Record the purchase'}
+              </button>
+            </div>
           </form>
         </div>
       </div>

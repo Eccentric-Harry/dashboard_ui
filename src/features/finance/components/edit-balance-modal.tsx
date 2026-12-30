@@ -65,7 +65,7 @@ export function EditBalanceModal({ isOpen, currentBalance, onClose, onSuccess }:
         onClick={(e) => e.stopPropagation()}
         style={{ width: 'min(400px, calc(100vw - 42px))' }}
       >
-        <button type="button" className="finance-modal-close" onClick={requestClose}>
+        <button type="button" className="finance-modal-close" onClick={requestClose} aria-label="Close">
           <X size={15} />
         </button>
 
@@ -92,14 +92,16 @@ export function EditBalanceModal({ isOpen, currentBalance, onClose, onSuccess }:
 
           {error && <p className="add-tx-error">{error}</p>}
 
-          <button
-            type="submit"
-            className="add-tx-submit"
-            style={{ borderRadius: '10px', backgroundColor: 'var(--inline-inverse, #121c17)' }}
-            disabled={loading}
-          >
-            {loading ? <Loader2 className="spinner" size={18} /> : 'Save Balance'}
-          </button>
+          <div className="fin-form-actions">
+            <button
+              type="submit"
+              className="add-tx-submit"
+              style={{ borderRadius: '10px', backgroundColor: 'var(--inline-inverse, #121c17)' }}
+              disabled={loading}
+            >
+              {loading ? <Loader2 className="spinner" size={18} /> : 'Save Balance'}
+            </button>
+          </div>
         </form>
       </div>
     </div>

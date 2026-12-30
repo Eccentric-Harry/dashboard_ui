@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import type { SubscriptionDTO } from '@/types/finance'
 import { getErrorMessage } from '@/lib/errors'
 import type { LedgerEntry } from '@/lib/finance-ledger'
-import { billStatus, cycleLabel, DUE_SOON_DAYS, monthlyCostOf, type BillState, type BillStatus } from '@/lib/finance-recurring'
+import { billStatus, cycleLabel, cycleMonthsOf, DUE_SOON_DAYS, monthlyCostOf, type BillState, type BillStatus } from '@/lib/finance-recurring'
 import { cn } from '@/lib/utils'
 import { financeService } from '@/services/finance-service'
 import { useFinanceStore } from '@/store/finance-store'
@@ -92,7 +92,12 @@ function SubscriptionsCard({ entries, today, onLedgerChanged, onCelebrate, stagg
     try {
       const res = await financeService.paySubscription(bill.id)
       if (res.error) throw new Error(res.error.message)
-      toast.success(`Logged ${rupees(bill.cost)} for ${bill.name}`)
+      const months = cycleMonthsOf(bill)
+      toast.success(
+        months > 1
+          ? `Logged ${rupees(bill.cost)} for ${bill.name} — ${rupees(bill.cost / months)} a month for ${months} months`
+          : `Logged ${rupees(bill.cost)} for ${bill.name}`,
+      )
       onCelebrate?.()
       onLedgerChanged()
     } catch (error) {
@@ -215,7 +220,12 @@ function SubscriptionsCard({ entries, today, onLedgerChanged, onCelebrate, stagg
                     <small>
                       {/* Monthly is the default and says nothing; only an unusual cycle
                           earns room next to the status, which is what the row is for. */}
-                      {cycleLabel(bill) !== 'Monthly' && <span className="fin-bill-cycle">{cycleLabel(bill)}</span>}
+                      {cycleLabel(bill) !== 'Monthly' && (
+                        <span className="fin-bill-cycle">
+                          {cycleLabel(bill)}
+                          {cycleMonthsOf(bill) > 1 && ` · ${rupees(monthlyCostOf(bill))}/mo`}
+                        </span>
+                      )}
                       <span className="fin-bill-status">{statusLine(status)}</span>
                     </small>
                   </span>
@@ -246,7 +256,11 @@ function SubscriptionsCard({ entries, today, onLedgerChanged, onCelebrate, stagg
         bill={modal?.bill ?? null}
         nextDue={modal?.nextDue ?? null}
         onClose={() => setModal(null)}
-        onSaved={() => void loadSubscriptions()}
+        onSaved={() => {
+          void loadSubscriptions()
+          // Turning a bill yearly also spreads the payments already logged for it.
+          onLedgerChanged()
+        }}
         onDelete={(bill) => setDeleteTarget(bill)}
       />
 

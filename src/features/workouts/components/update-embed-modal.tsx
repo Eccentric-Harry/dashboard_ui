@@ -56,7 +56,9 @@ export function UpdateEmbedModal({ isOpen, onClose, onSuccess }: UpdateEmbedModa
   return createPortal(
     <>
     <div className="workouts-modal-backdrop" onClick={requestClose}>
-      <div className="workouts-modal-popover" style={{ maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
+      <div className="workouts-modal-popover"
+        role="dialog"
+        aria-modal="true" style={{ maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
         <button type="button" className="workouts-modal-close" onClick={requestClose}><X size={20} /></button>
         
         <h2>Feature Activity</h2>

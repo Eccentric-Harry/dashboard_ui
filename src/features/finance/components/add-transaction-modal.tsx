@@ -8,6 +8,8 @@ import {
   FAMILY_CATEGORY,
   INCOME_CATEGORIES,
   localToday,
+  monthShares,
+  shiftMonth,
   SPENDING_CATEGORIES,
   TRANSFER_IN_CATEGORIES,
   TRANSFER_OUT_CATEGORIES,
@@ -36,6 +38,8 @@ export interface TransactionFormData {
   date: string
   /** The savings goal a Savings transfer belongs to. */
   goalId?: string | null
+  /** Months an expense is spread over; null = never said (one month). */
+  coversMonths?: number | null
 }
 
 interface AddTransactionModalProps {
@@ -78,6 +82,17 @@ const defaultsFor = (kind: TxKind): string[] =>
 
 const CHIP_LIMIT = 11
 
+/** How long an expense lasts: most are over the day they're paid; plans run on. */
+const COVERS: { months: number; label: string }[] = [
+  { months: 1, label: 'This month' },
+  { months: 3, label: '3 mo' },
+  { months: 6, label: '6 mo' },
+  { months: 12, label: '1 year' },
+]
+
+const monthYear = (monthKey: string) =>
+  new Date(`${monthKey}-01T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+
 export function AddTransactionModal({
   isOpen,
   onClose,
@@ -106,6 +121,7 @@ export function AddTransactionModal({
   const [description, setDescription] = useState('')
   const [date, setDate] = useState(localToday)
   const [goalId, setGoalId] = useState<string | null>(null)
+  const [covers, setCovers] = useState(1)
   const amountRef = useRef<HTMLInputElement>(null)
 
   // Lending form
@@ -133,6 +149,7 @@ export function AddTransactionModal({
     setDescription(tx?.description ?? '')
     setDate(tx?.date ?? localToday())
     setGoalId(tx?.goalId ?? null)
+    setCovers(tx?.coversMonths ?? 1)
 
     const lend = isEdit ? initialLendingData : null
     setBorrower(lend?.borrower ?? '')
@@ -181,7 +198,8 @@ export function AddTransactionModal({
       (customCategory ?? category) !== editing.category ||
       type !== editing.type ||
       date !== editing.date ||
-      goalId !== (editing.goalId ?? null)
+      goalId !== (editing.goalId ?? null) ||
+      covers !== (editing.coversMonths ?? 1)
     : Boolean(
         (isEdit ? '' : amount.trim() || description.trim()) ||
           borrower.trim() || lendingAmount.trim() || dueDate.trim() || notes.trim(),
@@ -237,6 +255,11 @@ export function AddTransactionModal({
           ? goalId !== initialGoal ? { goalId: goalId ?? '' } : {}
           : goalId ? { goalId } : {}
         : {}
+      // Sent only when it says something new, so a plain edit leaves the row as it was.
+      const coversField =
+        type === 'Expense' && covers !== (isEdit ? (initialTransactionData?.coversMonths ?? 1) : 1)
+          ? { coversMonths: covers }
+          : {}
       const payload = {
         description: description.trim(),
         amount: numAmount,
@@ -245,6 +268,7 @@ export function AddTransactionModal({
         direction: type === 'Transfer' ? direction : undefined,
         date,
         ...goalField,
+        ...coversField,
       }
       const verb = isEdit ? 'Updated' : 'Saved'
       const res = isEdit && initialTransactionData?.id
@@ -331,6 +355,11 @@ export function AddTransactionModal({
     goalLens && type === 'Expense' && !isEdit && Number.isFinite(numericAmount) && numericAmount >= 500
       ? numericAmount / goalLens.perDay
       : null
+  // A purchase made from a savings goal is already off the budget, so there's nothing to spread.
+  const canSpread = type === 'Expense' && !goalId
+  const coverOptions = COVERS.some((c) => c.months === covers)
+    ? COVERS
+    : [...COVERS, { months: covers, label: `${covers} mo` }]
   const showGoalChips = type === 'Transfer' && (customCategory ?? category) === SAVINGS_CATEGORY && goals.length > 0
 
   return (
@@ -513,6 +542,32 @@ export function AddTransactionModal({
                 </div>
               )}
 
+              {canSpread && (
+                <div className="fin-covers">
+                  <span id="fin-covers-label">Pays for</span>
+                  <div className="fin-covers-options" role="radiogroup" aria-labelledby="fin-covers-label">
+                    {coverOptions.map((c) => (
+                      <button
+                        key={c.months}
+                        type="button"
+                        role="radio"
+                        aria-checked={covers === c.months}
+                        className={cn(covers === c.months && 'is-active')}
+                        onClick={() => setCovers(c.months)}
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                  {covers > 1 && numericAmount > 0 && date && (
+                    <p>
+                      <b>₹{Math.round(monthShares(numericAmount, covers)[1]).toLocaleString('en-IN')} a month</b> from {monthYear(date.slice(0, 7))} to{' '}
+                      {monthYear(shiftMonth(date.slice(0, 7), covers - 1))}. Balance drops once.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {error && <p className="add-tx-error">{error}</p>}
 
               <div className="fin-form-actions">
@@ -592,9 +647,11 @@ export function AddTransactionModal({
 
               {error && <p className="add-tx-error">{error}</p>}
 
-              <button type="submit" className="add-tx-submit" disabled={loading}>
-                {loading ? <Loader2 className="spinner" size={18} /> : isEdit ? 'Save changes' : 'Save record'}
-              </button>
+              <div className="fin-form-actions">
+                <button type="submit" className="add-tx-submit" disabled={loading}>
+                  {loading ? <Loader2 className="spinner" size={18} /> : isEdit ? 'Save changes' : 'Save record'}
+                </button>
+              </div>
             </form>
           )}
         </div>

@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react'
 import { financeActions, useFinanceStore } from '@/store/finance-store'
-import { budgetConfigOf, entriesInMonth, flattenLogs, localToday, summarize } from '@/lib/finance-ledger'
+import { budgetConfigOf, entriesInMonth, flattenLogs, localToday, spreadEntries, summarize } from '@/lib/finance-ledger'
 import type { SavingsGoal } from '@/types/finance'
 
 export interface FinanceGlance {
@@ -32,7 +32,7 @@ export function useFinanceGlance(): FinanceGlance {
   const monthlyBudget = settings?.monthlyBudget && settings.monthlyBudget > 0 ? settings.monthlyBudget : null
   let budgetLeft: number | null = null
   if (monthlyBudget != null && logs.loaded) {
-    const month = entriesInMonth(flattenLogs(logs.data), localToday().slice(0, 7))
+    const month = entriesInMonth(spreadEntries(flattenLogs(logs.data)), localToday().slice(0, 7))
     budgetLeft = Math.max(0, monthlyBudget - summarize(month, budgetConfigOf(settings)).budgeted)
   }
   return { budgetLeft, monthlyBudget, goalsById: new Map(goals.data.map((g) => [g.id, g])) }

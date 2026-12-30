@@ -13,13 +13,15 @@ import {
   countsTowardBudget,
   flattenLogs,
   isFixedEntry,
+  isCarried,
   isFromSavings,
+  spreadEntries,
   FAMILY_CATEGORY,
   LEGACY_TRANSFER_BUCKETS,
   type BudgetConfig,
   type LedgerEntry,
 } from '@/lib/finance-ledger'
-import { billStatus, monthlyCostOf, stillDueInMonth } from '@/lib/finance-recurring'
+import { billStatus, monthCostWhenPaid, monthlyCostOf, stillDueInMonth } from '@/lib/finance-recurring'
 import type { Insight } from './engine'
 import {
   addDaysIso,
@@ -76,16 +78,24 @@ const dayOf = (iso: string): string => iso.slice(0, 10)
 const SAVINGS_CATEGORIES = new Set(['savings', 'investment', 'investments'])
 
 // Flattening every log is the costliest step and every rule needs it; memoise on the
-// logs array identity (a new fetch = a new array).
-const flatCache = new WeakMap<DailyFinancialLog[], LedgerEntry[]>()
-function flatten(logs: DailyFinancialLog[]): LedgerEntry[] {
-  let entries = flatCache.get(logs)
-  if (!entries) {
-    entries = flattenLogs(logs)
-    flatCache.set(logs, entries)
-  }
-  return entries
+// logs array identity (a new fetch = a new array). `paid` is the ledger as logged — bill
+// payments and bulk moves read it. `counted` spreads multi-month payments over the months
+// they cover; everything about spending reads that.
+interface Ledger {
+  paid: LedgerEntry[]
+  counted: LedgerEntry[]
 }
+const ledgerCache = new WeakMap<DailyFinancialLog[], Ledger>()
+function ledgerOf(logs: DailyFinancialLog[]): Ledger {
+  let ledger = ledgerCache.get(logs)
+  if (!ledger) {
+    const paid = flattenLogs(logs)
+    ledger = { paid, counted: spreadEntries(paid) }
+    ledgerCache.set(logs, ledger)
+  }
+  return ledger
+}
+const flatten = (logs: DailyFinancialLog[]): LedgerEntry[] => ledgerOf(logs).counted
 
 const txInMonth = (txs: LedgerEntry[], monthKey: string): LedgerEntry[] =>
   txs.filter((t) => monthKeyOf(t.day) === monthKey)
@@ -197,8 +207,9 @@ export function buildBurndown(input: FinanceEngineInput): Burndown | null {
   let committed = 0
   if (isCurrentMonth && config.scope === 'ALL') {
     for (const sub of input.subscriptions ?? []) {
-      const status = billStatus(sub, entries, input.today)
-      if (stillDueInMonth(status, input.monthKey)) committed += sub.cost
+      const status = billStatus(sub, ledgerOf(input.logs).paid, input.today)
+      // A yearly bill falling due will only cost this month its share.
+      if (stillDueInMonth(status, input.monthKey)) committed += monthCostWhenPaid(sub)
     }
   }
 
@@ -291,7 +302,7 @@ export function subscriptionRadar(input: FinanceEngineInput): SubscriptionRadar 
   const subs = input.subscriptions ?? []
   if (subs.length === 0) return null
   const weekAhead = addDaysIso(input.today, 7)
-  const entries = flatten(input.logs)
+  const entries = ledgerOf(input.logs).paid
   const dueThisWeek: SubscriptionRadar['dueThisWeek'] = []
   for (const sub of subs) {
     const status = billStatus(sub, entries, input.today)
@@ -564,7 +575,7 @@ export function legacyTransferBuckets(input: FinanceEngineInput): {
   total: number
   count: number
 }[] {
-  const spending = flatten(input.logs).filter((t) => t.kind === 'spending' || t.kind === 'income')
+  const spending = ledgerOf(input.logs).paid.filter((t) => t.kind === 'spending' || t.kind === 'income')
   return LEGACY_TRANSFER_BUCKETS.flatMap((bucket) => {
     const rows = spending.filter((t) => t.category === bucket.category)
     return rows.length > 0 ? [{ ...bucket, total: sum(rows.map((t) => t.amount)), count: rows.length }] : []
@@ -871,7 +882,8 @@ function winRule(input: FinanceEngineInput, burndown: Burndown | null): Insight 
     }
   }
   const dayCut = daysElapsedInMonth(input.monthKey, input.today)
-  const monthTx = spendingIn(txInMonth(flatten(input.logs), input.monthKey))
+  // A carried share isn't a day anything was spent.
+  const monthTx = spendingIn(txInMonth(flatten(input.logs), input.monthKey)).filter((t) => !isCarried(t))
   if (dayCut >= 7 && monthTx.length > 0) {
     const spendDays = new Set(monthTx.map((t) => t.day))
     const noSpendDays = dayCut - spendDays.size

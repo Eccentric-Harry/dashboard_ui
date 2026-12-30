@@ -12,8 +12,8 @@
 // cost this month without adding it up.
 
 import { createElement, useMemo, useState, type CSSProperties } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, Receipt, Repeat, Search, X } from 'lucide-react'
-import { isTransferKind, signedAmount, type LedgerEntry, type TxKind } from '@/lib/finance-ledger'
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, CalendarRange, ChevronRight, Download, Receipt, Repeat, Search, X } from 'lucide-react'
+import { coverageOf, isTransferKind, monthShares, signedAmount, type LedgerEntry, type TxKind } from '@/lib/finance-ledger'
 import { cn } from '@/lib/utils'
 import { getBrandIcon, getSubColorStyles } from './bill-brand'
 import { GOAL_ICONS, type GoalTag } from '../goal-icons'
@@ -25,7 +25,9 @@ export type LedgerFilter = 'all' | 'spending' | 'income' | 'transfers'
 interface TransactionsCardProps {
   /** The selected month's rows, newest first (every kind). */
   entries: LedgerEntry[]
-  /** Full ledger currently loaded by Finance (up to one year). */
+  /** This month's shares of payments made in earlier months — counted in spending, but not logged here. */
+  carried?: LedgerEntry[]
+  /** Full ledger currently loaded by Finance (up to two years). */
   exportEntries: LedgerEntry[]
   loading?: boolean
   onOpen?: (entry: LedgerEntry) => void
@@ -74,6 +76,9 @@ const relativeDay = (date: Date): string | null => {
   return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : null
 }
 
+const paidOnLabel = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+
 interface DayGroup {
   key: string
   date: Date
@@ -115,6 +120,7 @@ function LedgerRow({ tx, onOpen, goalLabels }: { tx: LedgerEntry; onOpen?: (entr
   const hue = getConsistentColor(tx.category)
   const transfer = isTransferKind(tx.kind)
   const editable = Boolean(tx.id) && Boolean(onOpen)
+  const months = coverageOf(tx)
   // Only bill payments get a brand mark: they're named after the bill, whereas a free-text
   // description ("Pineapple juice") would happily match a brand by accident.
   const brand = tx.subscriptionId ? getBrandIcon(tx.description) : null
@@ -162,6 +168,11 @@ function LedgerRow({ tx, onOpen, goalLabels }: { tx: LedgerEntry; onOpen?: (entr
           {tx.subscriptionId && (
             <span className="fin-lg-tag is-bill">
               <Repeat size={9} strokeWidth={2.6} /> bill
+            </span>
+          )}
+          {months > 1 && (
+            <span className="fin-lg-tag is-spread" title={`Counts as ${rupees(monthShares(tx.amount, months)[1])} a month for ${months} months`}>
+              <CalendarRange size={9} strokeWidth={2.6} /> {rupees(monthShares(tx.amount, months)[1])}/mo × {months}
             </span>
           )}
           {tx.goalId && <GoalLedgerTag tx={tx} goal={goalLabels?.[tx.goalId]} />}
@@ -225,8 +236,53 @@ function DayBlock({ group, onOpen, goalLabels }: { group: DayGroup; onOpen?: (en
   )
 }
 
+/**
+ * What earlier payments cost this month. These rows weren't paid now, so they sit apart from
+ * the days (and out of the tabs' counts); each opens the payment it belongs to.
+ */
+function CarriedBlock({ rows, onOpen }: { rows: LedgerEntry[]; onOpen?: (entry: LedgerEntry) => void }) {
+  return (
+    <section className="fin-lg-carried" aria-label="Counted from earlier payments">
+      <header>
+        <span>
+          <CalendarRange size={12} strokeWidth={2.4} aria-hidden="true" /> Paid earlier, counted this month
+        </span>
+        <b>{rupees(rows.reduce((sum, r) => sum + r.amount, 0))}</b>
+      </header>
+      <div className="fin-lg-rows">
+        {rows.map((row) => (
+          <button
+            key={row.id || row.description}
+            type="button"
+            className="fin-lg-row is-spending"
+            disabled={!row.id || !onOpen}
+            onClick={() => onOpen?.(row)}
+            aria-label={`${row.description}, ${rupees(row.amount)} of ${rupees(row.share!.total)}, open the payment`}
+            style={{ '--chip-hue': getConsistentColor(row.category) } as CSSProperties}
+          >
+            <span className="fin-lg-icon" aria-hidden="true">
+              {createElement(getIconForCategory(row.category), { size: 14, strokeWidth: 2.3 })}
+            </span>
+            <span className="fin-lg-main">
+              <b>{row.description || 'Untitled'}</b>
+              <small>
+                <span className="fin-lg-cat">{row.category}</span>
+                <span className="fin-lg-time">
+                  month {row.share!.index + 1} of {row.share!.months} · {rupees(row.share!.total)} paid {paidOnLabel(row.share!.paidOn)}
+                </span>
+              </small>
+            </span>
+            <strong className="fin-lg-amount">{rupees(row.amount)}</strong>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function TransactionsCard({
   entries,
+  carried = [],
   exportEntries,
   loading = false,
   onOpen,
@@ -244,14 +300,13 @@ function TransactionsCard({
 
   // Search and the category chip narrow first; the tabs then split what's left, so each
   // tab's count answers "how many of *these*".
-  const matching = useMemo(() => {
+  const [matching, matchingCarried] = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return entries.filter(
-      (e) =>
-        (!categoryFilter || e.category === categoryFilter) &&
-        (!q || e.description.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || String(e.amount).includes(q)),
-    )
-  }, [entries, categoryFilter, query])
+    const matches = (e: LedgerEntry) =>
+      (!categoryFilter || e.category === categoryFilter) &&
+      (!q || e.description.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || String(e.amount).includes(q))
+    return [entries.filter(matches), carried.filter(matches)]
+  }, [entries, carried, categoryFilter, query])
 
   const counts = useMemo(() => {
     const c: Record<LedgerFilter, number> = { all: matching.length, spending: 0, income: 0, transfers: 0 }
@@ -283,6 +338,8 @@ function TransactionsCard({
   const start = (safePage - 1) * PAGE_SIZE
   const paginated = visible.slice(start, start + PAGE_SIZE)
   const groups = useMemo(() => groupByDay(paginated), [paginated])
+  // Once, under the month's last page, rather than repeated on every one.
+  const showCarried = !loading && matchingCarried.length > 0 && matchesFilter('spending', filter) && safePage === totalPages
   const narrowed = filter !== 'all' || Boolean(categoryFilter) || Boolean(query.trim())
   const filterIndex = FILTERS.findIndex((f) => f.key === filter)
 
@@ -393,7 +450,7 @@ function TransactionsCard({
             </div>
           ))}
         </div>
-      ) : paginated.length === 0 ? (
+      ) : paginated.length === 0 && showCarried ? null : paginated.length === 0 ? (
         <div className="fin-empty">
           <span className="fin-empty-glyph">
             <Receipt size={20} strokeWidth={2.2} />
@@ -412,6 +469,8 @@ function TransactionsCard({
           ))}
         </div>
       )}
+
+      {showCarried && <CarriedBlock rows={matchingCarried} onOpen={onOpen} />}
 
       {!loading && totalPages > 1 && (
         <footer className="fin-lg-foot">

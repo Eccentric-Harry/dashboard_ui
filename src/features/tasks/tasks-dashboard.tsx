@@ -592,10 +592,10 @@ export function TasksDashboard({ onNavigate }: TasksDashboardProps) {
 
       {modalMode && createPortal(
         <div className="tasks-add-modal-overlay" onClick={handleCloseTaskModal}>
-          <div className="tasks-add-entry-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="tasks-add-entry-modal" role="dialog" aria-modal="true" aria-label={modalMode === 'edit' ? 'Edit task' : 'Add task'} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{modalMode === 'edit' ? 'Edit Task' : 'Add Task'}</h3>
-              <button type="button" className="close-modal-btn" onClick={handleCloseTaskModal}>
+              <button type="button" className="close-modal-btn" onClick={handleCloseTaskModal} aria-label="Close">
                 <X size={16} />
               </button>
             </div>
