@@ -30,6 +30,7 @@ import { resolveGuestGoals } from './guest-goals';
 import { resolveGuestProgram } from './guest-program';
 import { resolveGuestShopping } from './guest-shopping';
 import { resolveGuestWishlist } from './guest-wishlist';
+import { resolveGuestYear } from './guest-year';
 
 let calendarItems = [...dummyCalendarItems];
 let lendingRecords = [...dummyLendingRecords];
@@ -383,6 +384,10 @@ export function resolveGuestRequest(request: GuestRequest): GuestResponse | null
   if (shoppingResponse) return shoppingResponse;
   const wishlistResponse = resolveGuestWishlist(urlObj, (request.method || 'GET').toUpperCase(), request.body);
   if (wishlistResponse) return wishlistResponse;
+
+  // My Year: plan, races, hellos, Spanish (YearService's rules, ported).
+  const yearResponse = resolveGuestYear(urlObj, (request.method || 'GET').toUpperCase(), request.body);
+  if (yearResponse) return yearResponse;
 
   // The Lighthouse's program (ProgramController's storage rules, ported).
   const programResponse = resolveGuestProgram(urlObj, (request.method || 'GET').toUpperCase(), request.body);

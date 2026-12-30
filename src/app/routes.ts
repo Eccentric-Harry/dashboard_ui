@@ -16,6 +16,7 @@ export const APP_PATHS = [
   '/profile',
   '/mind',
   '/goals',
+  '/year',
 ] as const
 
 export type AppPath = (typeof APP_PATHS)[number]

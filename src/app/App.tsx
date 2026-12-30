@@ -16,6 +16,7 @@ import { ProfileOverview } from '../features/profile/profile-page'
 import { MindOverview } from '../features/mind/mind-page'
 import { ShoppingOverview } from '../features/shopping/shopping-page'
 import { GoalsOverview } from '../features/goals/goals-page'
+import { YearOverview } from '../features/year/year-page'
 import { getAvatarImage } from '../lib/avatar'
 import { isStandalone } from '../lib/utils'
 import { resolveAuthGate, subscribeToActiveRequests } from '../services/http/axios-client'
@@ -283,6 +284,8 @@ function App() {
     content = <MindOverview activePath={pathname} onNavigate={navigateTo} />
   } else if (pathname === '/goals') {
     content = <GoalsOverview activePath={pathname} onNavigate={navigateTo} searchParams={searchParams} />
+  } else if (pathname === '/year') {
+    content = <YearOverview activePath={pathname} onNavigate={navigateTo} searchParams={searchParams} />
   } else {
     content = <HomeOverview activePath={pathname} onNavigate={navigateTo} />
   }

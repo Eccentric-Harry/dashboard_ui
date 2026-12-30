@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Home,
   LogOut,
+  Medal,
   ShoppingBag,
   Terminal,
   Users,
@@ -33,6 +34,7 @@ export interface DashboardNavItem {
 export const navItems: DashboardNavItem[] = [
   { label: 'Home', icon: Home, to: '/home' },
   { label: 'Goals', icon: Goal, to: '/goals' },
+  { label: 'My Year', icon: Medal, to: '/year' },
   { label: 'Learnings Map', icon: GraduationCap, to: '/learnings' },
   { label: 'Nutrition Overview', icon: Utensils, to: '/nutrition' },
   { label: 'Calendar', icon: CalendarDays, to: '/calendar' },
