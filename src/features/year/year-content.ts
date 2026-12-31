@@ -4,7 +4,7 @@
 
 import type { LucideIcon } from 'lucide-react'
 import { BookHeart, Dumbbell, Footprints, HandHeart, HeartPulse, Languages, Leaf, MessageCircle, Mic, Salad, Wind } from 'lucide-react'
-import type { FocusKey, PillarKey, PromisePayload, Season } from '@/types/year'
+import type { FocusKey, PillarKey, Phrase, PromisePayload, Season } from '@/types/year'
 
 export interface Pillar {
   key: PillarKey
@@ -119,4 +119,62 @@ export const STORY_QUESTIONS: StoryQuestion[] = [
   { key: 'your-work', question: 'What do you do?', hint: 'Say it for someone outside your field.' },
   { key: 'your-weekend', question: 'How was your weekend?', hint: 'One small thing that happened beats “it was good”.' },
   { key: 'your-town', question: 'Where are you from?', hint: 'One thing you’d take a visitor to.' },
+]
+
+// ── Spanish ─────────────────────────────────────────────────────────────
+
+const p = (key: string, es: string, en: string): Phrase => ({ key, es, en })
+
+/** Phrases for actually talking to someone, in the order they're most useful. */
+export const SPANISH_DECK: Phrase[] = [
+  p('hola-que-tal', 'Hola, ¿qué tal?', 'Hi, how’s it going?'),
+  p('como-te-llamas', '¿Cómo te llamas?', 'What’s your name?'),
+  p('me-llamo', 'Me llamo…', 'My name is…'),
+  p('mucho-gusto', 'Mucho gusto.', 'Nice to meet you.'),
+  p('de-donde-eres', '¿De dónde eres?', 'Where are you from?'),
+  p('soy-de-la-india', 'Soy de la India.', 'I’m from India.'),
+  p('estoy-aprendiendo', 'Estoy aprendiendo español.', 'I’m learning Spanish.'),
+  p('hablo-un-poco', 'Hablo un poco de español.', 'I speak a little Spanish.'),
+  p('mas-despacio', '¿Puedes hablar más despacio?', 'Can you speak more slowly?'),
+  p('no-entiendo', 'No entiendo.', 'I don’t understand.'),
+  p('como-se-dice', '¿Cómo se dice esto en español?', 'How do you say this in Spanish?'),
+  p('otra-vez', '¿Otra vez, por favor?', 'Again, please?'),
+  p('y-tu', '¿Y tú?', 'And you?'),
+  p('a-que-te-dedicas', '¿A qué te dedicas?', 'What do you do for work?'),
+  p('trabajo-en', 'Trabajo en tecnología.', 'I work in tech.'),
+  p('tiempo-libre', '¿Qué haces en tu tiempo libre?', 'What do you do in your free time?'),
+  p('me-gusta-correr', 'Me gusta correr.', 'I like running.'),
+  p('corro-mananas', 'Corro por las mañanas.', 'I run in the mornings.'),
+  p('hoy-corri', 'Hoy corrí cinco kilómetros.', 'Today I ran five kilometres.'),
+  p('proxima-carrera', 'Mi próxima carrera es en febrero.', 'My next race is in February.'),
+  p('me-duelen-las-piernas', 'Me duelen las piernas.', 'My legs hurt.'),
+  p('vale-la-pena', 'Vale la pena.', 'It’s worth it.'),
+  p('poco-a-poco', 'Poco a poco.', 'Little by little.'),
+  p('quieres-correr', '¿Quieres correr conmigo?', 'Do you want to run with me?'),
+  p('no-como-carne', 'No como carne ni pescado.', 'I don’t eat meat or fish.'),
+  p('sin-carne', '¿Tiene algo sin carne?', 'Do you have anything without meat?'),
+  p('para-mi', 'Para mí, un café con leche.', 'For me, a coffee with milk.'),
+  p('la-cuenta', 'La cuenta, por favor.', 'The bill, please.'),
+  p('esta-rico', '¡Está muy rico!', 'It’s delicious!'),
+  p('que-recomiendas', '¿Qué me recomiendas?', 'What do you recommend?'),
+  p('que-tal-finde', '¿Qué tal el fin de semana?', 'How was the weekend?'),
+  p('que-hiciste', '¿Qué hiciste ayer?', 'What did you do yesterday?'),
+  p('cuentame-mas', 'Cuéntame más.', 'Tell me more.'),
+  p('de-verdad', '¿De verdad?', 'Really?'),
+  p('que-interesante', '¡Qué interesante!', 'How interesting!'),
+  p('y-luego', '¿Y luego qué pasó?', 'And then what happened?'),
+  p('por-que', '¿Por qué te gusta?', 'Why do you like it?'),
+  p('desde-cuando', '¿Desde cuándo?', 'Since when?'),
+  p('estoy-de-acuerdo', 'Estoy de acuerdo.', 'I agree.'),
+  p('creo-que-si', 'Creo que sí, pero puede que no.', 'I think so, but maybe not.'),
+  p('depende', 'Depende.', 'It depends.'),
+  p('no-pasa-nada', 'No pasa nada.', 'It’s no problem.'),
+  p('lo-siento', 'Lo siento, me equivoqué.', 'Sorry, I made a mistake.'),
+  p('un-poco-de-verguenza', 'Tengo un poco de vergüenza.', 'I feel a bit shy.'),
+  p('necesito-un-momento', 'Necesito un momento.', 'I need a moment.'),
+  p('respira', 'Respira hondo.', 'Take a deep breath.'),
+  p('hace-buen-tiempo', 'Hoy hace buen tiempo.', 'The weather’s nice today.'),
+  p('tengo-que-irme', 'Tengo que irme.', 'I have to go.'),
+  p('me-alegro', 'Me alegro de verte.', 'I’m glad to see you.'),
+  p('hasta-luego', '¡Hasta luego!', 'See you later!'),
 ]

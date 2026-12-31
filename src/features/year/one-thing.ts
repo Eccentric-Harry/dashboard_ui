@@ -1,9 +1,7 @@
 // The season's lead, turned into the one thing worth doing today.
-import { todaysPhrases } from '@/lib/spanish-lesson'
-import { longRunGuide, nextStep, formatKm } from '@/lib/year'
+import { longRunGuide, nextStep, spanishDay, formatKm } from '@/lib/year'
 import type { FocusKey, YearState } from '@/types/year'
-import { UNITS } from './spanish/course'
-import { HELLO_STEPS } from './year-content'
+import { HELLO_STEPS, SPANISH_DECK } from './year-content'
 import { plural } from './year-format'
 
 export interface OneThing {
@@ -22,7 +20,7 @@ export function oneThing(lead: FocusKey, state: YearState, today: string): OneTh
       }
     }
     case 'spanish': {
-      const queue = todaysPhrases(state.kit, UNITS, today)
+      const { queue } = spanishDay(state.kit, SPANISH_DECK, today)
       return {
         text: queue.length ? `${plural(queue.length, 'phrase')} to say out loud.` : 'You’re done for today. The phrases need the gap.',
         small: 'One phrase, said twice.',

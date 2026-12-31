@@ -858,6 +858,268 @@
   padding: 6px 0;
 }
 
+/* ─── Spanish ─── */
+
+@media (hover: none) {
+  .yr-keys {
+    display: none;
+  }
+}
+
+.yr-phrase-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+
+.yr-phrase-card .yr-headline {
+  font-size: 29px;
+}
+
+.yr-phrase-card .yr-actions {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.yr-prompt {
+  margin: 20px 0 0;
+  color: #6b7165;
+  font-size: 13px;
+}
+
+.yr-reveal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin-top: 14px;
+}
+
+.yr-es {
+  margin: 0;
+  color: #2f6349;
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.yr-own-head {
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #efeee7;
+}
+
+.yr-own-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* ─── Duolingo's numbers ─── */
+
+.duo-card {
+  margin-bottom: 14px;
+}
+
+.duo-card.is-empty,
+.duo-card .yr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.duo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 36px;
+  align-items: end;
+  margin-top: 4px;
+}
+
+.duo-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.duo-hero > b {
+  color: #17211c;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: 58px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.duo-hero span {
+  color: #171b15;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.duo-hero small {
+  display: block;
+  margin-top: 2px;
+  color: #6b7165;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.duo-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 14px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #efeee7;
+}
+
+.duo-tiles dt {
+  color: #6b7165;
+  font-size: 11.5px;
+}
+
+.duo-tiles dd {
+  margin: 2px 0 0;
+  color: #171b15;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-chart {
+  position: relative;
+  margin: 0;
+}
+
+.duo-chart figcaption {
+  color: #6b7165;
+  font-size: 11.5px;
+}
+
+.duo-chart ul {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duo-chart li {
+  position: relative;
+  outline: none;
+}
+
+.duo-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 92px;
+  padding-top: 18px;
+  border-bottom: 1px solid #dfe1d8;
+}
+
+.duo-track i {
+  position: relative;
+  width: min(20px, 78%);
+  border-radius: 4px 4px 0 0;
+  background: #6fae8a;
+}
+
+.duo-chart li:hover .duo-track i,
+.duo-chart li:focus-visible .duo-track i {
+  background: #5b9478;
+}
+
+/* Only the best day carries its number; the rest show theirs on hover or focus. */
+.duo-track b {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  display: none;
+  color: #171b15;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+  transform: translateX(-50%);
+}
+
+.duo-chart li.is-best .duo-track b {
+  display: block;
+}
+
+.duo-day {
+  display: block;
+  min-height: 16px;
+  margin-top: 4px;
+  color: #6b7165;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.duo-chart .is-today .duo-day {
+  color: #171b15;
+  font-weight: 800;
+}
+
+.duo-tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 14px);
+  left: 50%;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #171b15;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.duo-chart li:nth-child(n + 12) .duo-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.duo-chart li:hover .duo-tip,
+.duo-chart li:focus-visible .duo-tip {
+  opacity: 1;
+}
+
+.duo-chart > p {
+  position: absolute;
+  inset: 34px 0 auto;
+  max-width: 34ch;
+  margin: 0 auto;
+  color: #6b7165;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .duo-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .duo-tiles {
+    grid-template-columns: 1fr 1fr;
+    justify-content: stretch;
+  }
+}
+
 /* ─── Connected apps ─── */
 
 .yr-connect svg {

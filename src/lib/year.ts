@@ -375,7 +375,7 @@ export const openFollowUps = (moments: YearMoment[]): YearMoment[] =>
 export const NEW_PER_DAY = 5
 export const SESSION_MAX = 12
 /** A phrase at this box has survived a week's gap. */
-export const KNOWN_BOX = 2
+const KNOWN_BOX = 2
 
 export interface SpanishDay {
   /** Due phrases first, then today's new ones. */

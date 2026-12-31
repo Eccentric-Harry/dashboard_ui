@@ -3,13 +3,11 @@ import { ArrowRight, Check, Pencil, Plus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-import { todaysPhrases } from '@/lib/spanish-lesson'
 import { daysBetween, openFollowUps, pillarEvidence, raceWall, seasonOf, spanishDay } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { yearActions } from '@/store/year-store'
 import type { PillarKey, YearMoment, YearState } from '@/types/year'
-import { SPANISH_DECK, UNITS } from '../spanish/course'
-import { focusOf, PILLARS, SEASON_MONTHS, SUGGESTED_SEASONS } from '../year-content'
+import { focusOf, PILLARS, SEASON_MONTHS, SPANISH_DECK, SUGGESTED_SEASONS } from '../year-content'
 import { countdown, dayMonth, plural } from '../year-format'
 import type { YearView } from '../year-overview-dashboard'
 import { EvidenceModal } from './evidence-modal'
@@ -177,15 +175,14 @@ function AskNextGlance({ moments, onOpen }: { moments: YearMoment[]; onOpen: () 
 }
 
 function SpanishGlance({ state, today, onOpen }: { state: YearState; today: string; onOpen: () => void }) {
-  const queue = todaysPhrases(state.kit, UNITS, today)
-  const { known } = spanishDay(state.kit, SPANISH_DECK, today)
+  const day = spanishDay(state.kit, SPANISH_DECK, today)
   return (
     <article className="yr-card yr-glance">
       <p className="yr-kicker">Spanish</p>
-      <h3 className="yr-glance-title" lang={queue[0] ? 'es' : undefined}>
-        {queue[0]?.es ?? 'Done for today'}
+      <h3 className="yr-glance-title" lang={day.queue[0] ? 'es' : undefined}>
+        {day.queue[0]?.es ?? 'Done for today'}
       </h3>
-      <p className="yr-sub">{queue.length ? `${plural(queue.length, 'phrase')} to say out loud today` : `${plural(known, 'phrase')} sticking so far`}</p>
+      <p className="yr-sub">{day.queue.length ? `${plural(day.queue.length, 'phrase')} to say out loud today` : `${plural(day.known, 'phrase')} sticking so far`}</p>
       <button type="button" className="yr-soft-btn" onClick={onOpen}>
         Practise <ArrowRight size={13} />
       </button>
