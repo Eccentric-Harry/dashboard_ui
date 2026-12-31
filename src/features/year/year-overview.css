@@ -256,16 +256,61 @@
   flex-direction: column;
 }
 
-.yr-thing {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+.yr-season .yr-card-head > .yr-soft-btn {
+  margin-bottom: -12px;
 }
 
-.yr-thing .yr-soft-btn,
+.yr-promise .yr-soft-btn:not(.is-accent),
 .yr-keep-going .yr-icon-btn {
   background: #ffffff;
+}
+
+.yr-promise .yr-actions {
+  margin-top: 10px;
+}
+
+.yr-soft-btn.is-wrapping {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-block: 7px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+}
+
+.yr-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #526057;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.yr-days.is-promise {
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.yr-days.is-promise i {
+  width: 20px;
+  height: 20px;
+  background: rgba(23, 27, 21, 0.05);
+}
+
+.yr-days.is-promise .is-planned i {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(91, 148, 120, 0.7);
+}
+
+.yr-days.is-promise .is-on i {
+  background: var(--hue-on);
+  box-shadow: none;
 }
 
 .yr-thing-text {
@@ -355,6 +400,19 @@
 .yr-pillar-text {
   flex: 1;
   min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.yr-pillar-text:hover b {
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 27, 21, 0.25);
+  text-underline-offset: 3px;
 }
 
 .yr-pillar-text b,
@@ -486,6 +544,75 @@
 
 .yr-next-body {
   min-width: 0;
+}
+
+/* Every week's longest run: solid for what happened, outlined for what's ahead. */
+.yr-ladder {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yr-ladder + p {
+  margin: 10px 0 0;
+}
+
+.yr-ladder li {
+  display: grid;
+  grid-template-rows: 14px 62px 14px;
+  justify-items: center;
+  align-items: end;
+  gap: 3px;
+}
+
+.yr-ladder b {
+  font-size: 10.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.yr-ladder small {
+  color: #6b7165;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.yr-ladder small.is-now {
+  color: #171b15;
+  font-weight: 750;
+}
+
+.yr-ladder-bar {
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 26px;
+  min-height: 3px;
+  border: 1.5px solid rgba(91, 148, 120, 0.55);
+  border-radius: 7px;
+}
+
+.yr-ladder .is-past .yr-ladder-bar {
+  border: none;
+  background: #a9c7b6;
+}
+
+.yr-ladder .is-race .yr-ladder-bar {
+  border: none;
+  background: #ecb98c;
+}
+
+.yr-ladder-bar i {
+  display: block;
+  width: 100%;
+  background: #6fae8a;
 }
 
 .yr-waiting {
@@ -727,7 +854,17 @@
   padding-bottom: 0;
 }
 
+.yr-list.is-tight li {
+  padding: 6px 0;
+}
+
 /* ─── Spanish ─── */
+
+@media (hover: none) {
+  .yr-keys {
+    display: none;
+  }
+}
 
 .yr-phrase-card {
   display: flex;
@@ -777,6 +914,90 @@
 .yr-own-head h3 {
   margin: 0;
   font-size: 14px;
+  font-weight: 650;
+}
+
+/* ─── Connected apps ─── */
+
+.yr-connect svg {
+  color: #6b7165;
+}
+
+.yr-connect svg.is-spinning {
+  animation: yr-spin 1.2s linear infinite;
+}
+
+@keyframes yr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yr-connect svg.is-spinning {
+    animation: none;
+  }
+}
+
+.yr-hint.is-first {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.yr-steps {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  color: #3d443c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.yr-steps li {
+  list-style: decimal;
+}
+
+.yr-steps a {
+  color: #2f6349;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.yr-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border: none;
+  border-radius: 8px;
+  background: #f2f3ee;
+  color: #171b15;
+  font: inherit;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.yr-facts {
+  margin: 0;
+}
+
+.yr-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #efeee7;
+  font-size: 13px;
+}
+
+.yr-facts dt {
+  color: #6b7165;
+}
+
+.yr-facts dd {
+  margin: 0;
+  color: #171b15;
   font-weight: 650;
 }
 
@@ -841,6 +1062,51 @@
 .yr-modal .yr-km-input input {
   width: 78px;
   height: 36px;
+}
+
+.yr-day-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.yr-day-row .yr-chip {
+  padding-inline: 0;
+}
+
+.yr-remind {
+  max-width: 180px;
+}
+
+.yr-use-run {
+  justify-self: start;
+}
+
+.yr-form-hint {
+  margin: 0;
+  color: #6b7165;
+  font-size: 12px;
+}
+
+.yr-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.yr-undo button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.yr-modal:focus {
+  outline: none;
 }
 
 .yr-form-note {
@@ -946,11 +1212,6 @@
     letter-spacing: -0.01em;
   }
 
-  .yr-thing {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .yr-seasons li {
     padding: 9px 6px;
     font-size: 10px;
@@ -961,7 +1222,39 @@
     font-size: 11.5px;
   }
 
-  .yr-row-wide {
+  /* The shared .add-pill is only styled from desktop up. */
+  .yr-add {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: #f2f3ee;
+    color: #171b15;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .yr-add .add-pill-ic {
+    display: inline-flex;
+  }
+
+  /* Eight weeks fit a phone, with every other date. */
+  .yr-ladder li:nth-child(-n + 2) {
+    display: none;
+  }
+
+  .yr-ladder li:nth-child(odd):not(.is-now, .is-race) small {
+    visibility: hidden;
+  }
+
+  .yr-row-wide,
+  .yr-stack {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,31 +1,29 @@
 import { useState, type CSSProperties } from 'react'
 import { ArrowRight, Check, Pencil, Plus } from 'lucide-react'
 import toast from 'react-hot-toast'
-import type { AppPath } from '@/app/routes'
 import { getErrorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { daysBetween, openFollowUps, pillarEvidence, raceWall, seasonOf, spanishDay } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { yearActions } from '@/store/year-store'
 import type { PillarKey, YearMoment, YearState } from '@/types/year'
-import { oneThing } from '../one-thing'
 import { focusOf, PILLARS, SEASON_MONTHS, SPANISH_DECK, SUGGESTED_SEASONS } from '../year-content'
 import { countdown, dayMonth, plural } from '../year-format'
 import type { YearView } from '../year-overview-dashboard'
 import { EvidenceModal } from './evidence-modal'
 import { PlanModal } from './plan-modal'
+import { PromiseWell } from './promise-well'
 import { Bib } from './race-art'
 
 interface OverviewViewProps {
   state: YearState
   today: string
-  onNavigate: (pathname: AppPath, search?: string) => void
   openView: (view: YearView) => void
 }
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-export function OverviewView({ state, today, onNavigate, openView }: OverviewViewProps) {
+export function OverviewView({ state, today, openView }: OverviewViewProps) {
   const [planning, setPlanning] = useState(false)
   const [adding, setAdding] = useState<PillarKey | null>(null)
 
@@ -33,7 +31,6 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
   const seasons = SUGGESTED_SEASONS.map((s) => state.plan?.seasons.find((x) => x.quarter === s.quarter) ?? s)
   const season = seasons[quarter - 1]
   const lead = focusOf(season.lead)
-  const thing = oneThing(season.lead, state, today)
   const ahead = Number(today.slice(0, 4)) < state.year
   const handover = state.program && daysBetween(today, state.program.endDate)
 
@@ -43,12 +40,17 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
         <article className="yr-card yr-season">
           <header className="yr-card-head">
             <p className="yr-kicker">
+              {!state.plan && 'Suggested for '}
               {SEASON_MONTHS[quarter - 1]}
               {ahead && `, starts in ${plural(daysBetween(today, `${state.year}-01-01`), 'day')}`}
             </p>
-            {state.plan && (
+            {state.plan ? (
               <button type="button" className="yr-icon-btn" aria-label="Edit your year" onClick={() => setPlanning(true)}>
                 <Pencil size={14} />
+              </button>
+            ) : (
+              <button type="button" className="yr-soft-btn is-accent" onClick={() => setPlanning(true)}>
+                Make it mine
               </button>
             )}
           </header>
@@ -58,16 +60,7 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
             {season.keep.length > 0 && ` ${season.keep.map((k) => focusOf(k).name).join(' and ')} just ${season.keep.length > 1 ? 'stay' : 'stays'} warm.`}
           </p>
 
-          <div className="yr-well yr-thing">
-            <div>
-              <p className="yr-kicker">Today’s one thing</p>
-              <p className="yr-thing-text">{thing.text}</p>
-              <p className="yr-thing-small">Hard day? {thing.small}</p>
-            </div>
-            <button type="button" className="yr-soft-btn" onClick={() => ('view' in thing.to ? openView(thing.to.view) : onNavigate(thing.to.path))}>
-              {thing.action} <ArrowRight size={13} />
-            </button>
-          </div>
+          <PromiseWell state={state} season={season} today={today} />
 
           <ol className="yr-seasons" aria-label="The year’s seasons">
             {seasons.map((s) => {
@@ -82,14 +75,6 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
             })}
           </ol>
 
-          {!state.plan && (
-            <div className="yr-actions">
-              <button type="button" className="yr-soft-btn is-accent" onClick={() => setPlanning(true)}>
-                Make it mine
-              </button>
-              <span className="yr-hint">This is a suggestion until you do.</span>
-            </div>
-          )}
           {handover != null && handover >= 0 && handover <= 14 && state.program && (
             <p className="yr-hint">The Lighthouse finishes on {dayMonth(state.program.endDate)}. This carries on from there.</p>
           )}
@@ -113,12 +98,12 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
                   <span className="yr-pillar-icon" aria-hidden="true">
                     <p.icon size={16} strokeWidth={2.1} />
                   </span>
-                  <div className="yr-pillar-text">
+                  <button type="button" className="yr-pillar-text" aria-label={`${p.name}: see and add evidence`} onClick={() => setAdding(p.key)}>
                     <b>{state.plan?.statements[p.key] ?? p.statement}</b>
                     <span title={p.source}>
                       {p.name} · {e.last28 === 0 ? 'nothing here yet' : `${plural(e.last28, 'day')} in 4 weeks`}
                     </span>
-                  </div>
+                  </button>
                   <div className="yr-days" role="img" aria-label={`${plural(e.thisWeek, 'day')} this week`}>
                     {e.week.map((d, i) => (
                       <span key={d.date} className={cn(d.on && 'is-on', d.ahead && 'is-ahead', d.date === today && 'is-today')}>
@@ -141,7 +126,7 @@ export function OverviewView({ state, today, onNavigate, openView }: OverviewVie
       </div>
 
       {planning && <PlanModal plan={state.plan} year={state.year} onClose={() => setPlanning(false)} />}
-      {adding && <EvidenceModal pillar={adding} today={today} onClose={() => setAdding(null)} />}
+      {adding && <EvidenceModal state={state} pillar={adding} today={today} onClose={() => setAdding(null)} />}
     </>
   )
 }

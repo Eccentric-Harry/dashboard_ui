@@ -4,6 +4,8 @@ const at = (iso: string) => {
 }
 /** "14 Feb" */
 export const dayMonth = (iso: string) => at(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+/** "Thursday" */
+export const weekday = (iso: string) => at(iso).toLocaleDateString('en-GB', { weekday: 'long' })
 /** "Sun 14 Feb 2027" */
 export const fullDay = (iso: string) =>
   at(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')

@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Flag, Languages, MessageCircle, Sprout, type LucideIcon } from 'lucide-react'
 import type { AppPath } from '@/app/routes'
+import { useConnectionSync } from '@/features/connections/use-connection-sync'
 import { localToday } from '@/lib/finance-ledger'
 import { cn } from '@/lib/utils'
 import { useYearStore, yearActions } from '@/store/year-store'
@@ -18,6 +19,8 @@ const VIEWS: { key: YearView; label: string; icon: LucideIcon }[] = [
   { key: 'spanish', label: 'Spanish', icon: Languages },
 ]
 
+const REFRESH_AFTER_MS = 5 * 60_000
+
 interface YearOverviewDashboardProps {
   onNavigate: (pathname: AppPath, search?: string) => void
   searchParams: URLSearchParams
@@ -30,12 +33,31 @@ interface YearOverviewDashboardProps {
  */
 export function YearOverviewDashboard({ onNavigate, searchParams }: YearOverviewDashboardProps) {
   const { data, hasErrors } = useYearStore.use.state()
-  const today = localToday()
+  const [today, setToday] = useState(localToday)
   const view = VIEWS.find((v) => v.key === searchParams.get('view'))?.key ?? 'overview'
 
   useEffect(() => {
     void yearActions.load()
   }, [])
+
+  useConnectionSync(() => void yearActions.load())
+
+  // An installed app can stay open for days: coming back to it brings the day and the runs up to date.
+  useEffect(() => {
+    let leftAt = Date.now()
+    const onVisible = () => {
+      if (document.visibilityState === 'hidden') {
+        leftAt = Date.now()
+        return
+      }
+      const day = localToday()
+      if (day === today && Date.now() - leftAt < REFRESH_AFTER_MS) return
+      setToday(day)
+      void yearActions.load()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [today])
 
   const openView = (next: YearView) => onNavigate('/year', next === 'overview' ? undefined : `?view=${next}`)
 
@@ -66,10 +88,10 @@ export function YearOverviewDashboard({ onNavigate, searchParams }: YearOverview
 
       {data ? (
         <>
-          {view === 'overview' && <OverviewView state={data} today={today} onNavigate={onNavigate} openView={openView} />}
+          {view === 'overview' && <OverviewView state={data} today={today} openView={openView} />}
           {view === 'races' && <RacesView state={data} today={today} />}
           {view === 'hello' && <HelloView state={data} today={today} />}
-          {view === 'spanish' && <SpanishView kit={data.kit} today={today} />}
+          {view === 'spanish' && <SpanishView key={today} kit={data.kit} duolingoDays={data.signals.story ?? []} today={today} />}
         </>
       ) : hasErrors ? (
         <div className="yr-card yr-empty" role="alert">

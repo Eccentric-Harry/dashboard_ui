@@ -9,6 +9,7 @@ import {
   AddActivityModal,
   UpdateEmbedModal,
 } from './components'
+import { useConnectionSync } from '@/features/connections/use-connection-sync'
 import { useWorkoutsStore } from '@/store/workouts-store'
 import type { StravaActivity } from '@/types/workouts'
 import { Activity, Mountain, Timer, Flame } from 'lucide-react'
@@ -40,6 +41,8 @@ function WorkoutsOverviewDashboard() {
 
   useEffect(() => { void workoutsActions.loadAll() }, [workoutsActions])
 
+  useConnectionSync(refreshData)
+
   // Bottom-dock quick-add bubble opens the same "add activity" modal
   useEffect(() => {
     const handler = () => setIsAddModalOpen(true)
@@ -49,7 +52,7 @@ function WorkoutsOverviewDashboard() {
 
   return (
     <section className="workouts-dashboard route-scroll" aria-label="Workouts overview dashboard">
-      <WorkoutsHeader onAddClick={() => setIsAddModalOpen(true)} />
+      <WorkoutsHeader onAddClick={() => setIsAddModalOpen(true)} onSynced={refreshData} />
       <div className="workouts-dashboard-grid">
         <div className="workouts-stats-row">
           <StatCard

@@ -28,6 +28,7 @@ import {
 import { resolveGuestFinance } from './guest-finance';
 import { resolveGuestGoals } from './guest-goals';
 import { resolveGuestProgram } from './guest-program';
+import { resolveGuestConnections } from './guest-connections';
 import { resolveGuestShopping } from './guest-shopping';
 import { resolveGuestWishlist } from './guest-wishlist';
 import { resolveGuestYear } from './guest-year';
@@ -384,6 +385,9 @@ export function resolveGuestRequest(request: GuestRequest): GuestResponse | null
   if (shoppingResponse) return shoppingResponse;
   const wishlistResponse = resolveGuestWishlist(urlObj, (request.method || 'GET').toUpperCase(), request.body);
   if (wishlistResponse) return wishlistResponse;
+
+  const connectionsResponse = resolveGuestConnections(urlObj, (request.method || 'GET').toUpperCase());
+  if (connectionsResponse) return connectionsResponse;
 
   // My Year: plan, races, hellos, Spanish (YearService's rules, ported).
   const yearResponse = resolveGuestYear(urlObj, (request.method || 'GET').toUpperCase(), request.body);

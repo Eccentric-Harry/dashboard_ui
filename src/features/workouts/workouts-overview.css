@@ -1358,3 +1358,19 @@
   min-width: 80px;
   text-align: center;
 }
+
+/* Strava's state sits beside the add button on desktop, under the title on phones. */
+.workouts-header .yr-connect {
+  margin: 0 10px 0 auto;
+}
+
+@media (max-width: 767px) {
+  .workouts-header {
+    height: auto;
+    padding-bottom: 14px;
+  }
+
+  .workouts-header .yr-connect {
+    margin: 0;
+  }
+}

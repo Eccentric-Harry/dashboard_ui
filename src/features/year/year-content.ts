@@ -4,7 +4,7 @@
 
 import type { LucideIcon } from 'lucide-react'
 import { BookHeart, Dumbbell, Footprints, HandHeart, HeartPulse, Languages, Leaf, MessageCircle, Mic, Salad, Wind } from 'lucide-react'
-import type { FocusKey, PillarKey, Phrase, Season } from '@/types/year'
+import type { FocusKey, PillarKey, Phrase, PromisePayload, Season } from '@/types/year'
 
 export interface Pillar {
   key: PillarKey
@@ -53,6 +53,17 @@ export const SUGGESTED_SEASONS: Season[] = [
   { quarter: 4, lead: 'run', keep: ['calm', 'hello'] },
 ]
 export const SEASON_MONTHS = ['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec']
+
+/** Where a week's promise starts: a moment that already happens, and a version for a hard day. */
+export const PROMISE_STARTERS: Record<FocusKey, Pick<PromisePayload, 'cue' | 'action' | 'small' | 'days'>> = {
+  run: { cue: 'I finish work', action: 'run 20 easy minutes', small: 'walk for ten minutes', days: [2, 4, 6] },
+  strength: { cue: 'I get home', action: 'do squats, push-ups and rows for 20 minutes', small: 'do one set of each', days: [1, 3, 5] },
+  food: { cue: 'I finish a meal', action: 'log it before I get up', small: 'log just dinner', days: [1, 2, 3, 4, 5] },
+  calm: { cue: 'I sit down with my morning tea', action: 'breathe slowly for five minutes', small: 'take ten slow breaths', days: [1, 3, 5] },
+  hello: { cue: 'I’m waiting in a queue', action: 'start one small conversation', small: 'look up and say thank you', days: [2, 4, 6] },
+  english: { cue: 'I finish dinner', action: 'say one of my answers out loud, twice', small: 'read one paragraph aloud', days: [1, 3, 5] },
+  spanish: { cue: 'I pour my first coffee', action: 'say today’s phrases out loud', small: 'say one phrase twice', days: [1, 2, 3, 4, 5] },
+}
 
 // ── Hellos ──────────────────────────────────────────────────────────────
 

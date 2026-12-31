@@ -6,6 +6,8 @@ type Key = { key: string };
 
 export const API_GET_YEAR: ApiEndpoint = { url: '/year', method: 'get' };
 export const API_SAVE_YEAR_PLAN: ApiEndpoint = { url: '/year/plan', method: 'put' };
+export const API_SAVE_PROMISE: ApiEndpoint = { url: '/year/promise', method: 'put' };
+export const API_KEEP_PROMISE: ApiEndpoint = { url: '/year/promise/keep', method: 'post' };
 export const API_CREATE_RACE: ApiEndpoint = { url: '/year/races', method: 'post' };
 export const API_UPDATE_RACE: ApiEndpoint<Id> = { url: ({ id }) => `/year/races/${id}`, method: 'put' };
 export const API_DELETE_RACE: ApiEndpoint<Id> = { url: ({ id }) => `/year/races/${id}`, method: 'delete' };

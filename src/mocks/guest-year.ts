@@ -3,9 +3,9 @@
 // `resolveGuestYear` returns null for anything it doesn't own.
 
 import { localToday } from '@/lib/finance-ledger';
-import { addDays } from '@/lib/year';
+import { addDays, weekOf } from '@/lib/year';
 import type {
-  PhraseCard, PhraseResult, Race, RacePayload, YearKit, YearMoment, YearMomentPayload, YearPlan, YearPlanPayload, YearState,
+  KeepSize, PhraseCard, PhraseResult, PromisePayload, Race, RacePayload, YearKit, YearMoment, YearMomentPayload, YearPlan, YearPlanPayload, YearPromise, YearState,
 } from '@/types/year';
 import { dummyStravaActivities } from './dummy-data';
 
@@ -48,6 +48,12 @@ const hello = (days: number, step: string, expected: number, actual: number, ove
 });
 
 let plan: YearPlan | null = null;
+const lastMonday = addDays(weekOf(start)[0], -7);
+/** Last week's, so a guest lands on the weekly check-in. */
+let promises: YearPromise[] = [{
+  id: nextId('promise'), weekStart: lastMonday, madeOn: lastMonday, focus: 'strength', cue: 'I get home', action: 'do squats and push-ups for 20 minutes',
+  small: 'do one set of each', days: [1, 3, 5], remindAt: null, kept: { [lastMonday]: 'FULL', [addDays(lastMonday, 4)]: 'SMALL' },
+}];
 let races: Race[] = [
   race({ name: 'Lakeside 5K', date: ago(75), distanceKm: 5, city: 'Lakeside', bib: '1187', status: 'FINISHED', finishSeconds: 1935, memory: 'Rained the whole way. Smiled the whole way.' }),
   race({ name: 'City Night 5K', date: ago(26), distanceKm: 5, city: 'Old Town', bib: '402', status: 'FINISHED', finishSeconds: 1842 }),
@@ -81,14 +87,16 @@ function getState(today: string): YearState {
     races: [...races].sort((a, b) => a.date.localeCompare(b.date)),
     moments,
     kit,
+    promises,
     signals: {
       health: dummyStravaActivities.map((a) => a.date).filter(inWindow),
       calm: [1, 2, 5, 9, 13].map(ago),
       food: [0, 1, 2, 4, 5, 6, 8, 9, 11, 12].map(ago),
+      story: [2, 6, 8].map(ago),
     },
     runs: dummyStravaActivities
       .filter((a) => a.sportType === 'Run' && (a.distanceKm ?? 0) > 0)
-      .map((a) => ({ date: a.date, km: a.distanceKm ?? 0 })),
+      .map((a) => ({ date: a.date, km: a.distanceKm ?? 0, seconds: a.movingTimeMinutes ? Math.round(a.movingTimeMinutes * 60) : null })),
     program: null,
   };
 }
@@ -124,6 +132,30 @@ export function resolveGuestYear(url: URL, method: string, rawBody?: string): Re
       seasons: seasons.map((s) => ({ ...s, keep: s.keep.filter((k) => k !== s.lead) })).sort((a, b) => a.quarter - b.quarter),
     };
     return ok(plan);
+  }
+
+  const monday = weekOf(today)[0];
+  const current = promises.find((p) => p.weekStart === monday);
+  const putPromise = (saved: YearPromise) => {
+    promises = [...promises.filter((p) => p.weekStart !== monday), saved];
+    return ok(saved);
+  };
+  // The server also puts reminders on the calendar; the guest calendar is left alone.
+  if (path === '/promise' && method === 'PUT') {
+    const p = body<PromisePayload>();
+    if (!clean(p.cue) || !clean(p.action) || !clean(p.small)) return bad('Say when, what, and a version for a hard day');
+    if (!p.days?.length) return bad('Pick at least one day');
+    return putPromise({
+      id: current?.id ?? nextId('promise'), weekStart: monday, madeOn: current?.madeOn ?? today, kept: current?.kept ?? null, focus: p.focus,
+      cue: p.cue.trim(), action: p.action.trim(), small: p.small.trim(), days: [...new Set(p.days)].sort(), remindAt: clean(p.remindAt),
+    });
+  }
+  if (path === '/promise/keep' && method === 'POST') {
+    if (!current) return bad("There's no promise for this week yet");
+    const { [today]: _was, ...kept } = current.kept ?? {};
+    void _was;
+    const { size } = body<{ size: KeepSize | null }>();
+    return putPromise({ ...current, kept: size ? { ...kept, [today]: size } : kept });
   }
 
   const raceId = path.match(/^\/races\/([^/]+)$/)?.[1];

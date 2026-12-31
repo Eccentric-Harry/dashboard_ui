@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  formatFinish, helloGap, longRunGuide, nextStep, openFollowUps, parseFinish, pillarEvidence, racePath, raceWall, seasonOf, spanishDay, weekOf,
+  evidenceDays, evidenceLog, formatFinish, helloGap, longRunGuide, longRunLadder, nextStep, openFollowUps, parseFinish, pillarEvidence, promiseWeek, racePath, raceWall,
+  runForRace, seasonOf, smallerPromise, spanishDay, weekOf,
 } from '@/lib/year'
 import { planningYear, resolveGuestYear, reviewCard } from '@/mocks/guest-year'
-import type { Race, YearMoment, YearState } from '@/types/year'
-import { FOCUSES, HELLO_STEPS, SPANISH_DECK, STORY_QUESTIONS, SUGGESTED_SEASONS } from '@/features/year/year-content'
+import type { Race, YearMoment, YearPromise, YearState } from '@/types/year'
+import { FOCUSES, HELLO_STEPS, PROMISE_STARTERS, SPANISH_DECK, STORY_QUESTIONS, SUGGESTED_SEASONS } from '@/features/year/year-content'
 
 const TODAY = '2027-01-06' // a Wednesday
 const race = (over: Partial<Race>): Race => ({
@@ -16,7 +17,7 @@ const moment = (over: Partial<YearMoment>): YearMoment => ({
   expected: null, actual: null, followUp: null, followedUp: false, ...over,
 })
 const state = (over: Partial<YearState> = {}): YearState => ({
-  year: 2027, plan: null, races: [], moments: [], runs: [], signals: {}, program: null,
+  year: 2027, plan: null, races: [], moments: [], promises: [], runs: [], signals: {}, program: null,
   kit: { stories: null, cards: null, custom: null, practised: null }, ...over,
 })
 
@@ -37,7 +38,65 @@ describe('the year', () => {
   })
 })
 
+const run = (date: string, km: number, seconds: number | null = null) => ({ date, km, seconds })
+const promise = (over: Partial<YearPromise> = {}): YearPromise => ({
+  id: 'p', weekStart: '2027-01-04', madeOn: '2027-01-04', focus: 'strength', cue: 'I get home', action: 'lift', small: 'one set', days: [1, 3, 5], remindAt: null, kept: null, ...over,
+})
+
+describe('the week’s promise', () => {
+  it('points at the last gap only while nothing has been done since', () => {
+    expect(promiseWeek(promise(), state(), TODAY)).toMatchObject({ slipped: '2027-01-04', plannedToday: true, next: '2027-01-08', done: 0, planned: 3 })
+    expect(promiseWeek(promise({ kept: { '2027-01-05': 'SMALL' } }), state(), TODAY)).toMatchObject({ slipped: null, done: 1 })
+  })
+  it('counts the short version the same, and never calls today a gap', () => {
+    const w = promiseWeek(promise({ days: [3], kept: { [TODAY]: 'SMALL' } }), state(), TODAY)
+    expect(w).toMatchObject({ keptToday: true, done: 1, slipped: null })
+    expect(promiseWeek(promise({ days: [3] }), state(), TODAY).slipped).toBeNull()
+  })
+  it('never points at a day from before the promise was made', () => {
+    expect(promiseWeek(promise({ madeOn: TODAY }), state(), TODAY)).toMatchObject({ slipped: null, planned: 2 })
+    const early = promiseWeek(promise({ focus: 'run', madeOn: TODAY }), state({ runs: [run('2027-01-04', 3), run('2027-01-05', 3)] }), TODAY)
+    expect(early.done).toBe(0)
+  })
+  it('ticks itself from a logged run, but not from logged food', () => {
+    expect(promiseWeek(promise({ focus: 'run' }), state({ runs: [run('2027-01-04', 3)] }), TODAY).done).toBe(1)
+    expect(promiseWeek(promise({ focus: 'food' }), state({ signals: { food: ['2027-01-04'] } }), TODAY).done).toBe(0)
+  })
+  it('shrinks by a day, then to the short version', () => {
+    expect(smallerPromise(promise()).days).toEqual([1, 3])
+    expect(smallerPromise(promise({ days: [1, 3] }))).toMatchObject({ days: [1, 3], action: 'one set' })
+  })
+  it('has a starter for every focus that fits the server’s limits', () => {
+    for (const f of FOCUSES) {
+      const s = PROMISE_STARTERS[f.key]
+      expect(s.cue.length).toBeLessThanOrEqual(80)
+      expect(Math.max(s.action.length, s.small.length)).toBeLessThanOrEqual(100)
+      expect(s.days.length).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('Duolingo days', () => {
+  it('count as Spanish, for the promise and for the evidence', () => {
+    const s = state({ signals: { story: [TODAY] } })
+    expect(promiseWeek(promise({ focus: 'spanish' }), s, TODAY).keptToday).toBe(true)
+    expect(promiseWeek(promise({ focus: 'run' }), s, TODAY).keptToday).toBe(false)
+    expect(evidenceDays(s, 'story').has(TODAY)).toBe(true)
+  })
+})
+
 describe('evidence', () => {
+  it('lists what’s behind the dots, and only own lines can be removed', () => {
+    const log = evidenceLog(state({
+      signals: { health: ['2027-01-04', '2027-01-05'] }, promises: [promise({ kept: { '2027-01-05': 'SMALL' } })],
+      moments: [moment({ id: 'm1', kind: 'EVIDENCE', pillar: 'health', text: 'Took the stairs' }), moment({ pillar: 'health', date: '2026-11-01' })],
+    }), 'health', TODAY, () => undefined)
+    expect(log).toEqual([
+      { date: TODAY, text: 'Took the stairs', momentId: 'm1' },
+      { date: '2027-01-05', text: 'one set', momentId: null },
+      { date: '2027-01-04', text: null, momentId: null },
+    ])
+  })
   it('counts a day once however many things happened on it', () => {
     const e = pillarEvidence(
       state({ signals: { health: ['2027-01-04', '2027-01-05'] }, moments: [moment({ kind: 'EVIDENCE', pillar: 'health', date: '2027-01-05' })] }),
@@ -56,18 +115,37 @@ describe('evidence', () => {
 
 describe('running', () => {
   it('never suggests more than 10% over the last 30 days’ longest', () => {
-    const guide = longRunGuide([{ date: '2027-01-02', km: 8.3 }, { date: '2026-11-01', km: 15 }], TODAY)
+    const guide = longRunGuide([run('2027-01-02', 8.3), run('2026-11-01', 15)], TODAY)
     expect(guide).toEqual({ longest: 8.3, next: 9.1 })
   })
   it('starts at 2 km, and steps by half a kilometre while runs are short', () => {
     expect(longRunGuide([], TODAY)).toEqual({ longest: null, next: 2 })
-    expect(longRunGuide([{ date: TODAY, km: 3 }], TODAY).next).toBe(3.5)
+    expect(longRunGuide([run(TODAY, 3)], TODAY).next).toBe(3.5)
   })
   it('says honestly whether there is time', () => {
-    const runs = [{ date: '2027-01-02', km: 5 }]
+    const runs = [run('2027-01-02', 5)]
     expect(racePath(race({ distanceKm: 5 }), runs, TODAY).verdict).toBe('ready')
     expect(racePath(race({ date: '2027-03-21' }), runs, TODAY).verdict).toBe('on-path')
     expect(racePath(race({ date: '2027-01-24', distanceKm: 21.1 }), runs, TODAY).verdict).toBe('stretch')
+  })
+  it('climbs to race day, with an easy week, a rest week and nothing past what’s needed', () => {
+    const weeks = longRunLadder(race({ date: '2027-02-21' }), [run('2027-01-02', 5), run('2027-01-05', 3)], TODAY)
+    expect(weeks.map((w) => w.kind)).toEqual(['past', 'past', 'past', 'now', 'build', 'build', 'easy', 'build', 'taper', 'race'])
+    expect(weeks[2].done).toBe(5)
+    expect(weeks[3]).toMatchObject({ km: 5.5, done: 3 })
+    const build = weeks.filter((w) => w.kind === 'now' || w.kind === 'build').map((w) => w.km!)
+    build.slice(1).forEach((km, i) => expect(km).toBeLessThanOrEqual(build[i] * 1.1 + 0.001))
+    expect(Math.max(...build)).toBeLessThanOrEqual(8)
+    expect(weeks.at(-1)?.km).toBe(10)
+  })
+  it('shows a race this week, and stops after two months when it’s far off', () => {
+    expect(longRunLadder(race({ date: '2027-01-10' }), [], TODAY).map((w) => w.kind)).toEqual(['past', 'past', 'past', 'race'])
+    expect(longRunLadder(race({ date: '2027-08-28' }), [], TODAY)).toHaveLength(11)
+  })
+  it('finds the run that was the race', () => {
+    const runs = [run('2027-02-14', 2, 700), run('2027-02-14', 10.2, 4000), run('2027-02-13', 10, 3900)]
+    expect(runForRace('2027-02-14', 10, runs)?.seconds).toBe(4000)
+    expect(runForRace('2027-02-14', 21.1, runs)).toBeNull()
   })
   it('sorts the wall: next, waiting, medals, bests and empty hooks', () => {
     const wall = raceWall([
@@ -158,6 +236,16 @@ describe('guest API', () => {
   it('refuses to finish a race that hasn’t happened, and leaves other routes alone', () => {
     expect(call('/races', 'POST', race({ date: '2099-01-01', status: 'FINISHED' }))?.status).toBe(400)
     expect(resolveGuestYear(new URL('http://x/api/v1/yearly'), 'GET')).toBeNull()
+  })
+  it('keeps and takes back a promise, and changing it keeps the days done', () => {
+    const q = `?today=${TODAY}`
+    expect(call(`/promise/keep${q}`, 'POST', { size: 'FULL' })?.status).toBe(400)
+    expect(call(`/promise${q}`, 'PUT', { ...promise(), days: [] })?.status).toBe(400)
+    call(`/promise${q}`, 'PUT', promise())
+    call(`/promise/keep${q}`, 'POST', { size: 'SMALL' })
+    const changed = (call(`/promise${q}`, 'PUT', promise({ action: 'row' }))!.body as { data: YearPromise }).data
+    expect(changed).toMatchObject({ action: 'row', kept: { [TODAY]: 'SMALL' } })
+    expect((call(`/promise/keep${q}`, 'POST', { size: null })!.body as { data: YearPromise }).data.kept).toEqual({})
   })
   it('keeps a saved plan', () => {
     call('/plan', 'PUT', { statements: { health: 'I run', calm: ' ' }, seasons: [{ quarter: 1, lead: 'run', keep: ['run', 'calm'] }] })

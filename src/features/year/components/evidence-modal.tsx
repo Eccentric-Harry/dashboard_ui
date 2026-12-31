@@ -1,15 +1,21 @@
 import { useState } from 'react'
+import { X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
+import { evidenceLog } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { yearActions } from '@/store/year-store'
-import type { PillarKey } from '@/types/year'
-import { PILLARS } from '../year-content'
+import type { PillarKey, YearState } from '@/types/year'
+import { HELLO_STEPS, PILLARS } from '../year-content'
+import { dayMonth, plural } from '../year-format'
 import { YearModal } from './year-modal'
 
+/** Recent lines shown; the dialog has to fit the window without scrolling. */
+const SHOWN = 4
+
 /** One line of proof for something no other page records. */
-export function EvidenceModal({ pillar: initial, today, onClose }: { pillar: PillarKey; today: string; onClose: () => void }) {
+export function EvidenceModal({ state, pillar: initial, today, onClose }: { state: YearState; pillar: PillarKey; today: string; onClose: () => void }) {
   const [pillar, setPillar] = useState(initial)
   const [text, setText] = useState('')
   const [date, setDate] = useState(today)
@@ -27,8 +33,19 @@ export function EvidenceModal({ pillar: initial, today, onClose }: { pillar: Pil
     onClose()
   }
 
+  const removeMoment = async (id: string) => {
+    setBusy(true)
+    const res = await yearService.deleteMoment(id)
+    setBusy(false)
+    if (res.error) toast.error(getErrorMessage(res.error, 'Could not remove that'))
+    else yearActions.removeMoment(id)
+  }
+
+  const source = PILLARS.find((p) => p.key === pillar)!.source
+  const log = evidenceLog(state, pillar, today, (key) => HELLO_STEPS.find((s) => s.key === key)?.title)
+
   return (
-    <YearModal title="Add evidence" sub="Something you did that the app can’t see. Small counts." canSave={text.trim() !== '' && date !== '' && date <= today} busy={busy} onSave={() => void save()} onClose={onClose}>
+    <YearModal title="Evidence" sub="Something you did that the app can’t see. Small counts." canSave={text.trim() !== '' && date !== '' && date <= today} busy={busy} onSave={() => void save()} onClose={onClose}>
       <div className="yr-form">
         <div className="yr-chip-row" role="group" aria-label="What it’s evidence for">
           {PILLARS.map((p) => (
@@ -47,6 +64,27 @@ export function EvidenceModal({ pillar: initial, today, onClose }: { pillar: Pil
             <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
+        {log.length > 0 && (
+          <div>
+            <p className="yr-kicker">Last four weeks</p>
+            <ul className="yr-list is-tight">
+              {log.slice(0, SHOWN).map((e, i) => (
+                <li key={e.momentId ?? `${e.date}-${i}`}>
+                  <div>
+                    <b>{e.text ?? source}</b>
+                    <span>{dayMonth(e.date)}</span>
+                  </div>
+                  {e.momentId && (
+                    <button type="button" className="yr-icon-btn" disabled={busy} aria-label={`Remove: ${e.text}`} onClick={() => void removeMoment(e.momentId!)}>
+                      <X size={14} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {log.length > SHOWN && <p className="yr-form-hint">And {plural(log.length - SHOWN, 'more', 'more')}.</p>}
+          </div>
+        )}
       </div>
     </YearModal>
   )

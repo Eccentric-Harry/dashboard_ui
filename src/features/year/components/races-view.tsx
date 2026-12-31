@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { ExternalLink, Pencil, Plus } from 'lucide-react'
-import { daysBetween, formatFinish, formatKm, longRunGuide, raceLabel, racePath, raceWall, type RacePath } from '@/lib/year'
+import { daysBetween, formatFinish, formatKm, longRunGuide, longRunLadder, raceLabel, racePath, raceWall, type RacePath } from '@/lib/year'
 import type { Race, YearState } from '@/types/year'
 import { countdown, dayMonth, fullDay, plural } from '../year-format'
+import { LongRunLadder } from './long-run-ladder'
+import { ConnectionButton } from '@/features/connections/connection-button'
+import { yearActions } from '@/store/year-store'
 import { Bib, Medal } from './race-art'
 import { RaceModal } from './race-modal'
 
@@ -63,10 +66,18 @@ export function RacesView({ state, today }: { state: YearState; today: string })
           </h2>
           <p className="yr-sub">
             {guide.longest == null
-              ? 'No runs in the last 30 days, so start short and slow. Add your runs in Workouts and this will follow them.'
-              : `Your longest in the last 30 days is ${formatKm(guide.longest)} km. Most injuries follow one run that’s much longer than that, so go up a step at a time.`}
+              ? 'No runs in the last 30 days, so start short and slow. Connect Strava, or add your runs in Workouts, and this will follow them.'
+              : `Your longest in the last 30 days is ${formatKm(guide.longest)} km. One run much longer than that is where injuries start, so go up a step at a time.`}
           </p>
-          {wall.next && <p className="yr-well">{pathLine(wall.next, racePath(wall.next, state.runs, today))}</p>}
+          {wall.next && (
+            <div className="yr-well">
+              <LongRunLadder weeks={longRunLadder(wall.next, state.runs, today)} />
+              <p>{pathLine(wall.next, racePath(wall.next, state.runs, today))}</p>
+            </div>
+          )}
+          <div className="yr-actions">
+            <ConnectionButton provider="STRAVA" returnTo="/year?view=races" onChanged={() => void yearActions.load()} />
+          </div>
         </article>
       </div>
 
@@ -77,7 +88,7 @@ export function RacesView({ state, today }: { state: YearState; today: string })
               {wall.finished.length ? `${plural(wall.finished.length, 'medal')}, ${formatKm(wall.raceKm)} km raced` : 'The first medal goes here'}
             </h2>
           </div>
-          <button type="button" className="add-pill" onClick={() => setEditing('new')}>
+          <button type="button" className="add-pill yr-add" onClick={() => setEditing('new')}>
             <span className="add-pill-ic" aria-hidden="true">
               <Plus size={16} strokeWidth={2.6} />
             </span>
@@ -128,7 +139,7 @@ export function RacesView({ state, today }: { state: YearState; today: string })
       </article>
 
       {editing && (
-        <RaceModal key={editing === 'new' ? 'new' : editing.id} race={editing === 'new' ? null : editing} today={today} onClose={() => setEditing(null)} />
+        <RaceModal key={editing === 'new' ? 'new' : editing.id} race={editing === 'new' ? null : editing} runs={state.runs} today={today} onClose={() => setEditing(null)} />
       )}
     </>
   )

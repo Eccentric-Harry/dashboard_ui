@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-import { formatFinish, parseFinish } from '@/lib/year'
+import { formatFinish, formatKm, parseFinish, runForRace } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { celebrationActions } from '@/store/celebration-store'
 import { yearActions } from '@/store/year-store'
-import type { Race, RaceStatus } from '@/types/year'
+import type { Race, RaceStatus, YearRun } from '@/types/year'
 import { YearModal } from './year-modal'
 
 const DISTANCES = [
@@ -18,12 +18,13 @@ const DISTANCES = [
 
 interface RaceModalProps {
   race: Race | null
+  runs: YearRun[]
   today: string
   onClose: () => void
 }
 
 /** Add or edit a race. Once its day has come it can become a medal. */
-export function RaceModal({ race, today, onClose }: RaceModalProps) {
+export function RaceModal({ race, runs, today, onClose }: RaceModalProps) {
   const [name, setName] = useState(race?.name ?? '')
   const [date, setDate] = useState(race?.date ?? '')
   const [km, setKm] = useState(race ? String(race.distanceKm) : '')
@@ -43,6 +44,7 @@ export function RaceModal({ race, today, onClose }: RaceModalProps) {
   const finishSeconds = finish.trim() ? parseFinish(finish) : null
   const badTime = status === 'FINISHED' && finish.trim() !== '' && finishSeconds == null
   const badUrl = url.trim() !== '' && !/^https?:\/\/.+/.test(url.trim())
+  const logged = status === 'FINISHED' && finish.trim() === '' ? runForRace(date, distance, runs) : null
   const valid = name.trim() !== '' && date !== '' && distance >= 0.5 && distance <= 250 && !badTime && !badUrl
 
   const save = async () => {
@@ -143,6 +145,11 @@ export function RaceModal({ race, today, onClose }: RaceModalProps) {
                   <input value={memory} maxLength={200} onChange={(e) => setMemory(e.target.value)} />
                 </label>
               </div>
+            )}
+            {logged?.seconds != null && (
+              <button type="button" className="yr-soft-btn yr-use-run" onClick={() => setFinish(formatFinish(logged.seconds!))}>
+                Use {formatFinish(logged.seconds)}, your moving time over {formatKm(logged.km)} km that day
+              </button>
             )}
             {badTime && <p className="yr-form-note">Write the time as 32:15 or 1:10:15.</p>}
           </>

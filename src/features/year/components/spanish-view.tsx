@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Volume2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@/lib/errors'
@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { spanishDay, weekOf } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { celebrationActions } from '@/store/celebration-store'
+import { ConnectionButton } from '@/features/connections/connection-button'
+import { useConnectionsStore } from '@/store/connections-store'
 import { yearActions } from '@/store/year-store'
 import type { Phrase, PhraseResult, YearKit } from '@/types/year'
 import { useSpanishVoice } from '../use-speech'
@@ -14,7 +16,7 @@ import { plural } from '../year-format'
 import { YearModal } from './year-modal'
 
 /** English first, say it, then check: recalling a phrase is what makes it stick. */
-export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
+export function SpanishView({ kit, duolingoDays, today }: { kit: YearKit; duolingoDays: string[]; today: string }) {
   const day = spanishDay(kit, SPANISH_DECK, today)
   // The session's own list: the kit changes under it with every answer.
   const [queue, setQueue] = useState<Phrase[]>(day.queue)
@@ -27,7 +29,8 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
 
   const phrase = queue[0]
   const week = weekOf(today)
-  const practised = new Set(kit.practised ?? [])
+  const practised = new Set([...(kit.practised ?? []), ...duolingoDays])
+  const duolingo = useConnectionsStore.use.connections().data.find((c) => c.provider === 'DUOLINGO')?.duolingo
   const custom = kit.custom ?? []
 
   const reveal = () => {
@@ -58,6 +61,32 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
     }
   }
 
+  // Hands on the keyboard: Space or Enter checks, 1–3 answers. Off while typing or in a dialog.
+  const keys = useRef<(key: string) => boolean>(() => false)
+  useEffect(() => {
+    keys.current = (key) => {
+      if (!phrase || busy || adding) return false
+      if (!revealed) {
+        if (key !== ' ' && key !== 'Enter') return false
+        reveal()
+        return true
+      }
+      const result = ({ 1: 'AGAIN', 2: 'NEARLY', 3: 'GOT' } as Record<string, PhraseResult>)[key]
+      if (!result) return false
+      void answer(result)
+      return true
+    }
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, button, a, [role="dialog"]')) return
+      if (keys.current(e.key)) e.preventDefault()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   const addMore = (added: YearKit) => {
     yearActions.applyKit(added)
     setQueue((q) => {
@@ -67,7 +96,14 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
     setAdding(false)
   }
 
-  const remove = async (key: string) => {
+  const putBack = async (p: Phrase) => {
+    const res = await yearService.addPhrase(p.es, p.en)
+    if (res.error || !res.data) toast.error(getErrorMessage(res.error, 'Could not put that back'))
+    else addMore(res.data)
+  }
+
+  const remove = async (gone: Phrase) => {
+    const { key } = gone
     const res = await yearService.deletePhrase(key)
     if (res.error || !res.data) {
       toast.error(getErrorMessage(res.error, 'Could not remove that'))
@@ -76,6 +112,12 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
     yearActions.applyKit(res.data)
     if (phrase?.key === key) setRevealed(false)
     setQueue((q) => q.filter((p) => p.key !== key))
+    toast((t) => (
+      <span className="yr-undo">
+        Phrase removed
+        <button type="button" onClick={() => { toast.dismiss(t.id); void putBack(gone) }}>Undo</button>
+      </span>
+    ))
   }
 
   return (
@@ -107,7 +149,10 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
                     <button type="button" className="yr-soft-btn is-accent" disabled={busy} onClick={() => void answer('GOT')}>Got it</button>
                   </>
                 ) : (
-                  <button type="button" className="yr-soft-btn is-accent" onClick={reveal}>Check</button>
+                  <>
+                    <button type="button" className="yr-soft-btn is-accent" onClick={reveal}>Check</button>
+                    <span className="yr-hint yr-keys">Space to check, then 1, 2 or 3</span>
+                  </>
                 )}
               </div>
             </>
@@ -135,6 +180,15 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
             ))}
           </div>
 
+          {duolingo?.spanishXp != null && (
+            <p className="yr-sub">
+              {duolingo.spanishXpThisWeek.toLocaleString()} XP on Duolingo this week. Those days count here too.
+            </p>
+          )}
+          <div className="yr-actions">
+            <ConnectionButton provider="DUOLINGO" returnTo="/year?view=spanish" onChanged={() => void yearActions.load()} />
+          </div>
+
           <header className="yr-card-head yr-own-head">
             <h3>Your phrases</h3>
             <button type="button" className="yr-soft-btn" onClick={() => setAdding(true)}>
@@ -151,7 +205,7 @@ export function SpanishView({ kit, today }: { kit: YearKit; today: string }) {
                     <b lang="es">{p.es}</b>
                     <span>{p.en}</span>
                   </div>
-                  <button type="button" className="yr-icon-btn" aria-label={`Remove ${p.es}`} onClick={() => void remove(p.key)}>
+                  <button type="button" className="yr-icon-btn" aria-label={`Remove ${p.es}`} onClick={() => void remove(p)}>
                     <X size={14} />
                   </button>
                 </li>

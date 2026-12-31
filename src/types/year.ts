@@ -81,9 +81,35 @@ export interface YearKit {
   practised: string[] | null;
 }
 
+export type KeepSize = 'FULL' | 'SMALL';
+
+/** One if-then plan for one week: "When {cue}, I'll {action}". */
+export interface PromisePayload {
+  focus: FocusKey;
+  cue: string;
+  action: string;
+  /** The version for a hard day. It counts the same. */
+  small: string;
+  /** 1 = Monday … 7 = Sunday */
+  days: number[];
+  /** 'HH:mm'; puts the days left on the calendar. */
+  remindAt: string | null;
+}
+
+export interface YearPromise extends PromisePayload {
+  id: string;
+  /** The week's Monday. */
+  weekStart: string;
+  /** Days before this were never promised. */
+  madeOn: string;
+  kept: Record<string, KeepSize> | null;
+}
+
 export interface YearRun {
   date: string;
   km: number;
+  /** Moving time, when it was recorded. */
+  seconds: number | null;
 }
 
 export interface YearState {
@@ -92,6 +118,8 @@ export interface YearState {
   races: Race[];
   moments: YearMoment[];
   kit: YearKit;
+  /** The last eight weeks, oldest first. */
+  promises: YearPromise[];
   /** Days another part of Life OS recorded something. A day absent is unknown, not missed. */
   signals: Partial<Record<PillarKey, string[]>>;
   runs: YearRun[];

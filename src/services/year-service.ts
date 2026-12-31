@@ -3,7 +3,7 @@ import { instance } from './http/api-request';
 import { localToday } from '@/lib/finance-ledger';
 import type { SafeResult } from '../types/api';
 import type {
-  PhraseResult, Race, RacePayload, YearKit, YearMoment, YearMomentPayload, YearPlan, YearPlanPayload, YearState,
+  KeepSize, PhraseResult, PromisePayload, Race, RacePayload, YearKit, YearMoment, YearMomentPayload, YearPlan, YearPlanPayload, YearPromise, YearState,
 } from '../types/year';
 import * as E from './endpoints/year-endpoints';
 
@@ -14,6 +14,11 @@ export const yearService = {
   getYear: (): Promise<SafeResult<YearState>> => instance.safeCall<YearState>(E.API_GET_YEAR, { query: today() }),
   savePlan: (payload: YearPlanPayload): Promise<SafeResult<YearPlan>> =>
     instance.safeCall<YearPlan>(E.API_SAVE_YEAR_PLAN, { query: today(), body: payload }),
+  savePromise: (payload: PromisePayload): Promise<SafeResult<YearPromise>> =>
+    instance.safeCall<YearPromise>(E.API_SAVE_PROMISE, { query: today(), body: payload }),
+  /** Kept today; null takes it back. */
+  keepPromise: (size: KeepSize | null): Promise<SafeResult<YearPromise>> =>
+    instance.safeCall<YearPromise>(E.API_KEEP_PROMISE, { query: today(), body: { size } }),
   createRace: (payload: RacePayload): Promise<SafeResult<Race>> => instance.safeCall<Race>(E.API_CREATE_RACE, { body: payload }),
   updateRace: (id: string, payload: RacePayload): Promise<SafeResult<Race>> =>
     instance.safeCall<Race>(E.API_UPDATE_RACE, { params: { id }, body: payload }),
