@@ -7,7 +7,7 @@ import { evidenceLog } from '@/lib/year'
 import { yearService } from '@/services/year-service'
 import { yearActions } from '@/store/year-store'
 import type { PillarKey, YearState } from '@/types/year'
-import { HELLO_STEPS, PILLARS } from '../year-content'
+import { PILLARS } from '../year-content'
 import { dayMonth, plural } from '../year-format'
 import { YearModal } from './year-modal'
 
@@ -42,7 +42,7 @@ export function EvidenceModal({ state, pillar: initial, today, onClose }: { stat
   }
 
   const source = PILLARS.find((p) => p.key === pillar)!.source
-  const log = evidenceLog(state, pillar, today, (key) => HELLO_STEPS.find((s) => s.key === key)?.title)
+  const log = evidenceLog(state, pillar, today)
 
   return (
     <YearModal title="Evidence" sub="Something you did that the app can’t see. Small counts." canSave={text.trim() !== '' && date !== '' && date <= today} busy={busy} onSave={() => void save()} onClose={onClose}>

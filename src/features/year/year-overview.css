@@ -1,11 +1,11 @@
-/* /year — scoped under .year-dashboard, in Nutrition's grammar: one well per card, hairlines
-   between rows, one serif headline. Colours are light-mode literals on purpose; dark and solid
+/* /year — one card, centred in the stage: hairlines between rows, one serif headline. Colours are light-mode literals on purpose; dark and solid
    are derived from them at build time (config/postcss-*.ts). Modals reuse .shopping-modal-*. */
 
 .year-dashboard {
   position: absolute;
   inset: 20px 58px 12px 206px;
   z-index: 2;
+  display: flex;
   overflow-x: hidden;
   overflow-y: auto;
   padding: 18px 12px 28px 0;
@@ -14,22 +14,12 @@
   scrollbar-gutter: stable;
 }
 
-.year-dashboard > * {
-  max-width: 1104px;
-  margin-inline: auto;
+/* Auto margins centre it both ways, and fall back to the top when the window is too short. */
+.yr-column {
+  width: min(700px, 100%);
+  margin: auto;
 }
 
-/* ─── Header ─── */
-
-.yr-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.yr-eyebrow,
 .yr-kicker {
   margin: 0;
   color: #6b7165;
@@ -37,79 +27,11 @@
   font-weight: 650;
 }
 
-.yr-title {
-  margin: 4px 0 0;
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.08;
-  color: #17211c;
-}
-
-.yr-title em {
-  font-weight: 500;
-}
-
-.yr-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 15px;
-  background: rgba(16, 19, 18, 0.05);
-}
-
-.yr-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 13px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: #526057;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.yr-tab:hover {
-  color: #101312;
-}
-
-.yr-tab.is-active {
-  background: rgba(255, 255, 255, 0.95);
-  color: #101312;
-  box-shadow: 0 1px 2px rgba(16, 19, 18, 0.06), 0 4px 12px rgba(16, 19, 18, 0.06);
-}
-
 /* ─── Cards ─── */
-
-.yr-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.yr-grid.is-lead {
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
-}
-
-.yr-grid.is-top {
-  align-items: start;
-}
-
-.yr-grid.is-thirds {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 
 .yr-card {
   min-width: 0;
-  padding: 20px 22px;
+  padding: 26px 30px;
   border: 1px solid #eae9e0;
   border-radius: 26px;
   background: #ffffff;
@@ -117,7 +39,7 @@
 }
 
 .yr-skeleton {
-  min-height: 320px;
+  min-height: 440px;
   opacity: 0.55;
 }
 
@@ -135,22 +57,13 @@
 }
 
 .yr-headline {
-  margin: 6px 0 0;
+  margin: 0;
   font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
   font-size: 25px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.18;
   text-wrap: balance;
-}
-
-.yr-headline.is-small {
-  margin: 0;
-  font-size: 19px;
-}
-
-.yr-headline small {
-  font-size: 0.62em;
 }
 
 .yr-sub {
@@ -164,27 +77,6 @@
   margin: 12px 0 0;
   color: #6b7165;
   font-size: 12px;
-}
-
-.yr-actions .yr-hint {
-  margin: 0;
-}
-
-.yr-well {
-  margin: 14px 0 0;
-  padding: 13px 15px;
-  border-radius: 16px;
-  background: #f7f6f1;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.yr-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
 }
 
 .yr-soft-btn {
@@ -217,15 +109,6 @@
   cursor: default;
 }
 
-.yr-soft-btn.is-accent {
-  background: rgba(91, 148, 120, 0.18);
-  color: #2f6349;
-}
-
-.yr-soft-btn.is-accent:hover {
-  background: rgba(91, 148, 120, 0.28);
-}
-
 .yr-icon-btn {
   display: grid;
   flex: none;
@@ -249,123 +132,11 @@
   outline-offset: 2px;
 }
 
-/* ─── Season ─── */
-
-.yr-season {
-  display: flex;
-  flex-direction: column;
-}
-
-.yr-season .yr-card-head > .yr-soft-btn {
-  margin-bottom: -12px;
-}
-
-.yr-promise .yr-soft-btn:not(.is-accent),
-.yr-keep-going .yr-icon-btn {
-  background: #ffffff;
-}
-
-.yr-promise .yr-actions {
-  margin-top: 10px;
-}
-
-.yr-soft-btn.is-wrapping {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding-block: 7px;
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
-}
-
-.yr-link-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #526057;
-  font: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.yr-days.is-promise {
-  gap: 7px;
-  margin-top: 10px;
-}
-
-.yr-days.is-promise i {
-  width: 20px;
-  height: 20px;
-  background: rgba(23, 27, 21, 0.05);
-}
-
-.yr-days.is-promise .is-planned i {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px rgba(91, 148, 120, 0.7);
-}
-
-.yr-days.is-promise .is-on i {
-  background: var(--hue-on);
-  box-shadow: none;
-}
-
-.yr-thing-text {
-  margin: 4px 0 0;
-  font-size: 14.5px;
-  font-weight: 600;
-}
-
-.yr-thing-small {
-  margin: 3px 0 0;
-  color: #6b7165;
-  font-size: 12px;
-}
-
-.yr-season .yr-seasons {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.yr-seasons {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.yr-seasons li {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-  padding: 9px 10px;
-  border-radius: 14px;
-  color: #6b7165;
-  font-size: 11px;
-}
-
-.yr-seasons li.is-now {
-  background: rgba(91, 148, 120, 0.14);
-  color: #2f6349;
-}
-
-.yr-seasons b {
-  margin-top: 3px;
-  color: #171b15;
-  font-size: 12.5px;
-  font-weight: 650;
-}
-
 /* ─── Pillars ─── */
 
 .yr-pillars,
 .yr-list {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -373,8 +144,8 @@
 .yr-pillars li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 0;
+  gap: 14px;
+  padding: 13px 0;
 }
 
 .yr-pillars li + li,
@@ -390,9 +161,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
   background: color-mix(in srgb, var(--hue) 18%, transparent);
   color: var(--hue);
 }
@@ -418,7 +189,7 @@
 .yr-pillar-text b,
 .yr-list b {
   display: block;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -428,7 +199,7 @@
   display: block;
   margin-top: 1px;
   color: #6b7165;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -437,7 +208,7 @@
   --hue-on: var(--hue, #6fae8a);
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: 6px;
 }
 
 .yr-days span {
@@ -445,7 +216,7 @@
   gap: 3px;
   justify-items: center;
   color: #6b7165;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -457,8 +228,8 @@
 .yr-days i {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   background: rgba(23, 27, 21, 0.08);
 }
@@ -476,286 +247,6 @@
   color: #ffffff;
 }
 
-.yr-days.is-large {
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.yr-days.is-large i {
-  width: 24px;
-  height: 24px;
-}
-
-/* ─── Glances ─── */
-
-.yr-glance {
-  padding: 16px 18px;
-}
-
-.yr-glance.has-bib {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.yr-glance.has-bib .yr-bib {
-  width: 108px;
-  transform: rotate(2.5deg);
-}
-
-.yr-glance-title {
-  margin: 5px 0 0;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.yr-glance > .yr-soft-btn,
-.yr-glance.has-bib .yr-soft-btn,
-.yr-glance .yr-actions {
-  margin-top: 12px;
-}
-
-/* ─── Race wall ─── */
-
-.yr-bib,
-.yr-medal {
-  display: block;
-  flex: none;
-  height: auto;
-}
-
-.yr-bib {
-  filter: drop-shadow(0 6px 12px rgba(23, 27, 21, 0.13));
-}
-
-.yr-next-race {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.yr-next-race .yr-bib {
-  width: 208px;
-  transform: rotate(-2deg);
-}
-
-.yr-next-body {
-  min-width: 0;
-}
-
-/* Every week's longest run: solid for what happened, outlined for what's ahead. */
-.yr-ladder {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.yr-ladder + p {
-  margin: 10px 0 0;
-}
-
-.yr-ladder li {
-  display: grid;
-  grid-template-rows: 14px 62px 14px;
-  justify-items: center;
-  align-items: end;
-  gap: 3px;
-}
-
-.yr-ladder b {
-  font-size: 10.5px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.yr-ladder small {
-  color: #6b7165;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-.yr-ladder small.is-now {
-  color: #171b15;
-  font-weight: 750;
-}
-
-.yr-ladder-bar {
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 26px;
-  min-height: 3px;
-  border: 1.5px solid rgba(91, 148, 120, 0.55);
-  border-radius: 7px;
-}
-
-.yr-ladder .is-past .yr-ladder-bar {
-  border: none;
-  background: #a9c7b6;
-}
-
-.yr-ladder .is-race .yr-ladder-bar {
-  border: none;
-  background: #ecb98c;
-}
-
-.yr-ladder-bar i {
-  display: block;
-  width: 100%;
-  background: #6fae8a;
-}
-
-.yr-waiting {
-  display: block;
-  width: 100%;
-  margin-top: 12px;
-  padding: 11px 14px;
-  border: none;
-  border-radius: 14px;
-  background: rgba(236, 185, 140, 0.24);
-  color: #171b15;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.yr-rail {
-  height: 8px;
-  margin-top: 16px;
-  border-radius: 999px;
-  background: #c9b08c;
-  box-shadow: 0 2px 4px rgba(23, 27, 21, 0.12);
-}
-
-.yr-medals {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
-  gap: 14px 10px;
-  margin: -3px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.yr-medal-btn {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 100%;
-  padding: 0;
-  border: none;
-  border-radius: 14px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-
-.yr-medal {
-  width: 84px;
-  transform-origin: 50% 0;
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.yr-medal-btn:hover .yr-medal {
-  transform: rotate(3deg);
-}
-
-.yr-medal-btn b,
-.yr-hook b {
-  margin-top: 6px;
-  font-size: 12.5px;
-  font-weight: 650;
-}
-
-.yr-medal-btn span {
-  color: #6b7165;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.yr-medal-btn i {
-  max-width: 22ch;
-  color: #6b7165;
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-
-.yr-hook {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  color: #6b7165;
-}
-
-.yr-hook span {
-  width: 60px;
-  height: 60px;
-  margin-top: 60px;
-  border: 1.5px dashed rgba(23, 27, 21, 0.24);
-  border-radius: 50%;
-}
-
-.yr-pinned {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 20px 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid #efeee7;
-  list-style: none;
-}
-
-.yr-pinned li:nth-child(odd) {
-  transform: rotate(-1.5deg);
-}
-
-.yr-pinned li:nth-child(even) {
-  transform: rotate(1.5deg);
-}
-
-.yr-pinned button {
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.yr-pinned .yr-bib {
-  width: 150px;
-}
-
-/* ─── Hello ─── */
-
-.yr-line {
-  font-size: 15px;
-  font-weight: 550;
-}
-
-.yr-question {
-  margin: 16px 0 8px;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.yr-scale {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.yr-scale-option,
 .yr-chip {
   min-height: 36px;
   padding: 4px 10px;
@@ -769,73 +260,14 @@
   cursor: pointer;
 }
 
-.yr-scale-option {
-  padding-inline: 4px;
-}
-
-.yr-scale-option:hover,
 .yr-chip:hover {
   background: rgba(23, 27, 21, 0.04);
 }
 
-.yr-scale-option.is-active,
 .yr-chip.is-active {
   border-color: rgba(91, 148, 120, 0.5);
   background: rgba(91, 148, 120, 0.16);
   color: #2f6349;
-}
-
-.yr-gap {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0 0;
-}
-
-.yr-gap dt {
-  color: #6b7165;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.yr-gap dd {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 4px 0 0;
-}
-
-.yr-gap dd b {
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.yr-gap-track {
-  flex: 1;
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(23, 27, 21, 0.07);
-}
-
-.yr-gap-track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #c3c7bb;
-}
-
-.yr-gap-track i.is-actual {
-  background: #6fae8a;
-}
-
-.yr-keep-going {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.yr-keep-going p + p {
-  margin: 4px 0 0;
 }
 
 .yr-list li {
@@ -843,281 +275,31 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  padding: 6px 0;
 }
 
 .yr-list li > div {
   min-width: 0;
 }
 
-.yr-list li:last-child {
-  padding-bottom: 0;
-}
-
-.yr-list.is-tight li {
-  padding: 6px 0;
-}
-
-/* ─── Spanish ─── */
-
-@media (hover: none) {
-  .yr-keys {
-    display: none;
-  }
-}
-
-.yr-phrase-card {
+/* The two things you rarely need, kept out of the card. */
+.yr-foot {
   display: flex;
-  flex-direction: column;
-  min-height: 300px;
-}
-
-.yr-phrase-card .yr-headline {
-  font-size: 29px;
-}
-
-.yr-phrase-card .yr-actions {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.yr-prompt {
-  margin: 20px 0 0;
-  color: #6b7165;
-  font-size: 13px;
-}
-
-.yr-reveal {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  margin-top: 14px;
-}
-
-.yr-es {
-  margin: 0;
-  color: #2f6349;
-  font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-
-.yr-own-head {
-  align-items: center;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #efeee7;
-}
-
-.yr-own-head h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 650;
-}
-
-/* ─── Duolingo's numbers ─── */
-
-.duo-card {
-  margin-bottom: 14px;
-}
-
-.duo-card.is-empty,
-.duo-card .yr-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.duo-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 36px;
-  align-items: end;
-  margin-top: 4px;
-}
-
-.duo-hero {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-}
-
-.duo-hero > b {
-  color: #17211c;
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-size: 58px;
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
-.duo-hero span {
-  color: #171b15;
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.duo-hero small {
-  display: block;
-  margin-top: 2px;
-  color: #6b7165;
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.duo-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 12px 18px;
-  margin: 14px 0 0;
-  padding-top: 13px;
-  border-top: 1px solid #efeee7;
-}
-
-.duo-tiles dt {
-  color: #6b7165;
-  font-size: 11.5px;
-}
-
-.duo-tiles dd {
-  margin: 2px 0 0;
-  color: #171b15;
-  font-size: 17px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.duo-chart {
-  position: relative;
-  margin: 0;
-}
-
-.duo-chart figcaption {
-  color: #6b7165;
-  font-size: 11.5px;
-}
-
-.duo-chart ul {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 2px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.duo-chart li {
-  position: relative;
-  outline: none;
-}
-
-.duo-track {
-  display: flex;
-  align-items: flex-end;
   justify-content: center;
-  height: 92px;
-  padding-top: 18px;
-  border-bottom: 1px solid #dfe1d8;
+  gap: 4px;
+  margin-top: 10px;
 }
 
-.duo-track i {
-  position: relative;
-  width: min(20px, 78%);
-  border-radius: 4px 4px 0 0;
-  background: #6fae8a;
-}
-
-.duo-chart li:hover .duo-track i,
-.duo-chart li:focus-visible .duo-track i {
-  background: #5b9478;
-}
-
-/* Only the best day carries its number; the rest show theirs on hover or focus. */
-.duo-track b {
-  position: absolute;
-  bottom: calc(100% + 2px);
-  left: 50%;
-  display: none;
-  color: #171b15;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 650;
-  transform: translateX(-50%);
-}
-
-.duo-chart li.is-best .duo-track b {
-  display: block;
-}
-
-.duo-day {
-  display: block;
-  min-height: 16px;
-  margin-top: 4px;
+.yr-foot .yr-soft-btn {
+  background: transparent;
   color: #6b7165;
-  font-size: 10.5px;
-  text-align: center;
+  font-size: 12px;
+  font-weight: 550;
 }
 
-.duo-chart .is-today .duo-day {
+.yr-foot .yr-soft-btn:hover {
+  background: rgba(23, 27, 21, 0.05);
   color: #171b15;
-  font-weight: 800;
-}
-
-.duo-tip {
-  position: absolute;
-  z-index: 2;
-  bottom: calc(100% - 14px);
-  left: 50%;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: #171b15;
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.duo-chart li:nth-child(n + 12) .duo-tip {
-  right: 0;
-  left: auto;
-  transform: none;
-}
-
-.duo-chart li:hover .duo-tip,
-.duo-chart li:focus-visible .duo-tip {
-  opacity: 1;
-}
-
-.duo-chart > p {
-  position: absolute;
-  inset: 34px 0 auto;
-  max-width: 34ch;
-  margin: 0 auto;
-  color: #6b7165;
-  font-size: 12.5px;
-  line-height: 1.45;
-  text-align: center;
-}
-
-@media (max-width: 768px) {
-  .duo-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .duo-tiles {
-    grid-template-columns: 1fr 1fr;
-    justify-content: stretch;
-  }
 }
 
 /* ─── Connected apps ─── */
@@ -1206,10 +388,6 @@
 
 /* ─── Modals (portalled to body) ─── */
 
-.yr-modal.is-wide {
-  width: min(860px, 100%);
-}
-
 .yr-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1217,35 +395,8 @@
   gap: 12px;
 }
 
-.yr-plan-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 24px;
-}
-
 .yr-row-wide {
   grid-template-columns: 1.6fr 1fr;
-}
-
-.yr-season-field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
-.yr-season-field legend {
-  margin-bottom: 5px;
-  color: #526057;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.yr-season-field select {
-  height: 34px;
-  font-size: 13px;
 }
 
 .yr-chip-row {
@@ -1254,82 +405,14 @@
   gap: 6px;
 }
 
-.yr-km-input {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #526057;
-  font-size: 13px;
-}
-
-.yr-modal .yr-km-input input {
-  width: 78px;
-  height: 36px;
-}
-
-.yr-day-row {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.yr-day-row .yr-chip {
-  padding-inline: 0;
-}
-
-.yr-remind {
-  max-width: 180px;
-}
-
-.yr-use-run {
-  justify-self: start;
-}
-
 .yr-form-hint {
   margin: 0;
   color: #6b7165;
   font-size: 12px;
 }
 
-.yr-undo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.yr-undo button {
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .yr-modal:focus {
   outline: none;
-}
-
-.yr-form-note {
-  margin: 0;
-  color: #9a5a10;
-  font-size: 12.5px;
-}
-
-.yr-modal textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid rgba(16, 19, 18, 0.1);
-  border-radius: 12px;
-  background: rgba(16, 19, 18, 0.03);
-  color: #101312;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: none;
 }
 
 /* ─── Sizes ─── */
@@ -1343,36 +426,9 @@
 @media (max-width: 768px) {
   .year-dashboard {
     position: static;
-    padding: 20px 16px 120px;
+    /* The avatar floats in the top corner; the card starts below it. */
+    padding: 72px 16px 120px;
     overflow: visible;
-  }
-
-  .yr-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .yr-tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .yr-tab {
-    flex: 1 0 auto;
-    justify-content: center;
-    height: 40px;
-    padding: 0 10px;
-  }
-
-  .yr-tab svg {
-    display: none;
-  }
-
-  .yr-grid,
-  .yr-grid.is-lead,
-  .yr-grid.is-thirds,
-  .yr-plan-form {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .yr-card {
@@ -1380,9 +436,17 @@
     border-radius: 22px;
   }
 
-  .yr-next-race {
-    flex-direction: column;
-    align-items: flex-start;
+  .yr-headline {
+    font-size: 23px;
+  }
+
+  .yr-soft-btn.yr-add {
+    width: 40px;
+    padding: 0;
+  }
+
+  .yr-add span {
+    display: none;
   }
 
   .yr-pillars li {
@@ -1391,11 +455,10 @@
 
   .yr-pillars .yr-days {
     width: 100%;
-    padding-left: 46px;
+    padding-left: 54px;
   }
 
   .yr-soft-btn,
-  .yr-scale-option,
   .yr-chip {
     min-height: 40px;
   }
@@ -1405,65 +468,8 @@
     height: 40px;
   }
 
-  .yr-scale {
-    gap: 4px;
-  }
-
-  .yr-scale-option {
-    padding-inline: 0;
-    font-size: 11px;
-    letter-spacing: -0.01em;
-  }
-
-  .yr-seasons li {
-    padding: 9px 6px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
-  .yr-seasons b {
-    font-size: 11.5px;
-  }
-
-  /* The shared .add-pill is only styled from desktop up. */
-  .yr-add {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 14px;
-    border: none;
-    border-radius: 999px;
-    background: #f2f3ee;
-    color: #171b15;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 650;
-    white-space: nowrap;
-  }
-
-  .yr-add .add-pill-ic {
-    display: inline-flex;
-  }
-
-  /* Eight weeks fit a phone, with every other date. */
-  .yr-ladder li:nth-child(-n + 2) {
-    display: none;
-  }
-
-  .yr-ladder li:nth-child(odd):not(.is-now, .is-race) small {
-    visibility: hidden;
-  }
-
-  .yr-row-wide,
-  .yr-stack {
+  .yr-row-wide {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .yr-medal {
-    transition: none;
-  }
-}

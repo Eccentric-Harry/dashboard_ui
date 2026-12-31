@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils'
 interface YearModalProps {
   title: string
   sub?: string
-  wide?: boolean
   saveLabel?: string
   canSave: boolean
   busy: boolean
@@ -19,7 +18,7 @@ interface YearModalProps {
 }
 
 /** One form dialog for the route, in the app's shared modal grammar (a bottom sheet on phones). */
-export function YearModal({ title, sub, wide, saveLabel = 'Save', canSave, busy, onSave, onClose, onDelete, deleteLabel = ['Remove', 'Remove for good'], children }: YearModalProps) {
+export function YearModal({ title, sub, saveLabel = 'Save', canSave, busy, onSave, onClose, onDelete, deleteLabel = ['Remove', 'Remove for good'], children }: YearModalProps) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [sure, setSure] = useState(false)
 
@@ -58,7 +57,7 @@ export function YearModal({ title, sub, wide, saveLabel = 'Save', canSave, busy,
   return createPortal(
     <div className="shopping-modal-backdrop" role="presentation" onClick={onClose}>
       <div
-        className={cn('shopping-edit-modal yr-modal', wide && 'is-wide')}
+        className="shopping-edit-modal yr-modal"
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -88,32 +87,5 @@ export function YearModal({ title, sub, wide, saveLabel = 'Save', canSave, busy,
       </div>
     </div>,
     document.body,
-  )
-}
-
-interface ScaleProps {
-  label: string
-  words: readonly string[]
-  value: number | null
-  onChange: (value: number) => void
-}
-
-/** Five labelled choices, worst to best. */
-export function Scale({ label, words, value, onChange }: ScaleProps) {
-  return (
-    <div className="yr-scale" role="radiogroup" aria-label={label}>
-      {words.map((word, i) => (
-        <button
-          key={word}
-          type="button"
-          role="radio"
-          aria-checked={value === i + 1}
-          className={cn('yr-scale-option', value === i + 1 && 'is-active')}
-          onClick={() => onChange(i + 1)}
-        >
-          {word}
-        </button>
-      ))}
-    </div>
   )
 }

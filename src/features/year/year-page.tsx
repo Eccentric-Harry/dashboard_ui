@@ -8,16 +8,15 @@ import './year-overview.css'
 type YearOverviewProps = {
   activePath: AppPath
   onNavigate: (pathname: AppPath, search?: string) => void
-  searchParams: URLSearchParams
 }
 
-function YearOverview({ activePath, onNavigate, searchParams }: YearOverviewProps) {
+function YearOverview({ activePath, onNavigate }: YearOverviewProps) {
   return (
     <main className="dashboard-shell">
       <div className="dashboard-stage" aria-label="My year">
         <SideRail activePath={activePath} onNavigate={onNavigate} />
         <TopChip />
-        <YearOverviewDashboard onNavigate={onNavigate} searchParams={searchParams} />
+        <YearOverviewDashboard />
       </div>
     </main>
   )

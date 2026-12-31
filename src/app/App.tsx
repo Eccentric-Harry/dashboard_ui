@@ -285,7 +285,7 @@ function App() {
   } else if (pathname === '/goals') {
     content = <GoalsOverview activePath={pathname} onNavigate={navigateTo} searchParams={searchParams} />
   } else if (pathname === '/year') {
-    content = <YearOverview activePath={pathname} onNavigate={navigateTo} searchParams={searchParams} />
+    content = <YearOverview activePath={pathname} onNavigate={navigateTo} />
   } else {
     content = <HomeOverview activePath={pathname} onNavigate={navigateTo} />
   }
