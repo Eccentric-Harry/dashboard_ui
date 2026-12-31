@@ -5,7 +5,8 @@ import {
 } from '@/lib/year'
 import { planningYear, resolveGuestYear, reviewCard } from '@/mocks/guest-year'
 import type { Race, YearMoment, YearPromise, YearState } from '@/types/year'
-import { FOCUSES, HELLO_STEPS, PROMISE_STARTERS, SPANISH_DECK, STORY_QUESTIONS, SUGGESTED_SEASONS } from '@/features/year/year-content'
+import { SPANISH_DECK } from '@/features/year/spanish/course'
+import { FOCUSES, HELLO_STEPS, PROMISE_STARTERS, STORY_QUESTIONS, SUGGESTED_SEASONS } from '@/features/year/year-content'
 
 const TODAY = '2027-01-06' // a Wednesday
 const race = (over: Partial<Race>): Race => ({

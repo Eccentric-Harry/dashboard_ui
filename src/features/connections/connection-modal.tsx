@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { YearModal } from '@/features/year/components/year-modal'
+import { streakLine } from '@/features/year/spanish/streak-line'
 import { syncedAgo } from '@/lib/connections'
 import { getErrorMessage } from '@/lib/errors'
 import { CONFIG } from '@/services/api-config'
@@ -182,9 +183,9 @@ function Connected({ connection, onChanged, onClose }: ConnectionModalProps) {
         {connection.error && <p className="yr-hint is-first" role="status">{connection.error}</p>}
         {duolingo && (
           <dl className="yr-facts">
+            {duolingo.streak > 0 && <div><dt>{streakLine(duolingo).replace(/^d/, 'D')}</dt><dd>{duolingo.streak.toLocaleString()}</dd></div>}
             <div><dt>Spanish this week</dt><dd>{duolingo.spanishXpThisWeek.toLocaleString()} XP</dd></div>
             <div><dt>Spanish in all</dt><dd>{duolingo.spanishXp == null ? 'No course' : `${duolingo.spanishXp.toLocaleString()} XP`}</dd></div>
-            <div><dt>Duolingo’s streak</dt><dd>{duolingo.streak.toLocaleString()} days</dd></div>
           </dl>
         )}
         <p className="yr-hint is-first">

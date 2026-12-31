@@ -858,65 +858,6 @@
   padding: 6px 0;
 }
 
-/* ─── Spanish ─── */
-
-@media (hover: none) {
-  .yr-keys {
-    display: none;
-  }
-}
-
-.yr-phrase-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 300px;
-}
-
-.yr-phrase-card .yr-headline {
-  font-size: 29px;
-}
-
-.yr-phrase-card .yr-actions {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.yr-prompt {
-  margin: 20px 0 0;
-  color: #6b7165;
-  font-size: 13px;
-}
-
-.yr-reveal {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  margin-top: 14px;
-}
-
-.yr-es {
-  margin: 0;
-  color: #2f6349;
-  font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-
-.yr-own-head {
-  align-items: center;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #efeee7;
-}
-
-.yr-own-head h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 650;
-}
-
 /* ─── Connected apps ─── */
 
 .yr-connect svg {

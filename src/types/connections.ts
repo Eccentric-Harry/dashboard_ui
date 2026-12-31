@@ -5,10 +5,14 @@ export type ConnectionStatus = 'NOT_CONNECTED' | 'CONNECTED' | 'NEEDS_RECONNECT'
 
 export interface DuolingoStats {
   streak: number;
+  /** yyyy-MM-dd the running streak began. */
+  streakSince: string | null;
   totalXp: number;
   /** Null when the profile has no Spanish course. */
   spanishXp: number | null;
   spanishXpThisWeek: number;
+  /** Two weeks of Spanish XP by day, only days a gain was seen; an absent day is unknown. */
+  recentDays: Record<string, number>;
 }
 
 export interface Connection {
